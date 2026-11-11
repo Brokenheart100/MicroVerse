@@ -4,7 +4,7 @@ import { codeLayers, lineCount, readingPath, sourceFiles, type CodeLayer } from 
 
 useSeoMeta({
   title: '代码 · 从聚合根到端点',
-  description: '16 个可阅读的 C# 文件，从 Order 聚合、命令处理器、EF Core 映射到 Minimal API 端点与架构测试。',
+  description: '17 个可阅读的 C# 文件，从 Order 聚合、命令处理器、EF Core 映射到 Minimal API 端点与架构测试。',
 })
 
 const activeLayer = ref<CodeLayer | 'all'>('all')
@@ -77,7 +77,7 @@ function step(delta: number) {
   <div class="pb-24">
     <PageHeader index="06" kicker="Source" title="代码是最终的解释"
       lead="架构图可以画得很漂亮，但只有代码会真正执行。这里是一套可以直接读的 Ordering 服务：从聚合根、命令处理器、EF Core 映射，到 Minimal API 与架构测试。"
-      :meta="['16 个文件', '5 个项目', '1 个聚合根']" />
+      :meta="['17 个文件', '5 个项目', '1 个聚合根']" />
 
     <section class="shell mt-12">
       <div

@@ -67,7 +67,7 @@ export const heroStats = [
   { value: '07', label: '限界上下文', note: 'bounded contexts' },
   { value: '04', label: '依赖层级', note: 'layers' },
   { value: '00', label: '领域外部依赖', note: 'domain deps' },
-  { value: '16', label: '核心源码文件', note: 'C# files' },
+  { value: '17', label: '核心源码文件', note: 'C# files' },
 ]
 
 export const techMarquee = [
