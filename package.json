@@ -9,15 +9,22 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "typecheck": "nuxt typecheck",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:e2e": "vitest run tests/e2e",
+    "test:unit": "vitest run tests/unit",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@tailwindcss/vite": "^4.3.5",
-    "@vueuse/core": "^15.0.0",
-    "lucide-vue-next": "^1.0.0",
+    "@iconify-json/lucide": "^1.2.169",
+    "@nuxt/image": "2.2.1",
+    "@nuxt/ui": "4.13.3",
+    "@nuxtjs/color-mode": "4.2.0",
+    "@nuxtjs/i18n": "10.8.0",
     "motion-v": "^2.11.1",
     "nuxt": "^4.6.4",
     "tailwindcss": "^4.3.5",
@@ -25,8 +32,14 @@
     "vue-router": "^5.4.0"
   },
   "devDependencies": {
+    "@nuxt/eslint": "1.17.0",
+    "@nuxt/hints": "1.1.7",
+    "@nuxt/test-utils": "4.5.0",
     "@types/node": "^24.19.2",
+    "eslint": "10.17.0",
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3",
+    "vitest": "5.1.2",
     "vue-tsc": "^3.3.14"
   }
 }

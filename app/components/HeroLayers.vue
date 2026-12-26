@@ -51,18 +51,18 @@ onBeforeUnmount(stopCycle)
     <!-- orbiting backdrop -->
     <div class="pointer-events-none absolute inset-0 -z-10">
       <div class="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[0.06]" />
-      <div class="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-ion/20 animate-spin-slow" />
-      <div class="absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(124,92,255,0.16)_60deg,transparent_120deg,rgba(34,211,238,0.10)_220deg,transparent_300deg)] blur-2xl animate-spin-slow" style="animation-duration: 40s" />
+      <div class="absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-ion/20 animate-spin [animation-duration:26s] motion-reduce:animate-none" />
+      <div class="absolute left-1/2 top-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,rgba(124,92,255,0.16)_60deg,transparent_120deg,rgba(34,211,238,0.10)_220deg,transparent_300deg)] blur-2xl animate-spin [animation-duration:40s] motion-reduce:animate-none" />
       <div class="absolute left-1/2 top-1/2 h-[300px] w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ion/10 blur-[80px]" />
     </div>
 
     <div
-      class="perspective-1200 relative px-1 py-6 sm:px-4"
+      class="relative [perspective:1200px] px-1 py-6 sm:px-4"
       @pointermove="onMove"
       @pointerenter="hovered = true"
       @pointerleave="reset"
     >
-      <Motion class="preserve-3d relative" :style="{ rotateX: sx, rotateY: sy }">
+      <Motion class="relative [transform-style:preserve-3d]" :style="{ rotateX: sx, rotateY: sy }">
         <div class="space-y-2.5">
           <Motion
             v-for="(layer, i) in layerStack"
@@ -76,8 +76,12 @@ onBeforeUnmount(stopCycle)
                 : 'border-white/[0.08] bg-[#0a0c14]/80 hover:border-white/15'
             "
             :style="active === i ? { boxShadow: `0 0 0 1px ${layer.color}33, 0 30px 70px -40px ${layer.color}` } : undefined"
+            role="button"
+            tabindex="0"
             :aria-pressed="active === i"
             @click="active = i"
+            @keydown.enter.prevent="active = i"
+            @keydown.space.prevent="active = i"
           >
             <span
               class="absolute inset-y-0 left-0 w-[2px] transition-opacity duration-300"
@@ -111,7 +115,9 @@ onBeforeUnmount(stopCycle)
 
         <!-- dependency arrow rail -->
         <div class="pointer-events-none absolute -left-3 top-8 bottom-8 hidden w-px bg-gradient-to-b from-white/0 via-white/15 to-lime/40 sm:block">
-          <span class="rail-dot absolute -left-[3px] h-[7px] w-[7px] rounded-full bg-aqua shadow-[0_0_12px_2px_rgba(34,211,238,0.7)]" />
+          <span
+            class="absolute -left-[3px] top-1/2 h-[7px] w-[7px] animate-rail-run rounded-full bg-aqua shadow-[0_0_12px_2px_rgba(34,211,238,0.7)] motion-reduce:animate-none motion-reduce:top-1/2"
+          />
         </div>
       </Motion>
 
@@ -139,33 +145,3 @@ onBeforeUnmount(stopCycle)
     </p>
   </div>
 </template>
-
-<style scoped>
-.rail-dot {
-  animation: rail-run 4.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-
-@keyframes rail-run {
-  0% {
-    top: 0;
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: calc(100% - 7px);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rail-dot {
-    animation: none;
-    top: 50%;
-  }
-}
-</style>

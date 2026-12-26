@@ -60,10 +60,16 @@ const legend = [
 
 <template>
   <div class="grid gap-5 lg:grid-cols-[1.55fr,1fr]">
-    <div class="panel relative overflow-hidden p-4 sm:p-6">
+    <UCard class="relative" :ui="{ body: 'p-4 sm:p-6' }">
       <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-4">
-          <span v-for="item in legend" :key="item.kind" class="flex items-center gap-2 text-[11px] text-faint">
+        <div class="flex flex-wrap items-center gap-2">
+          <UBadge
+            v-for="item in legend"
+            :key="item.kind"
+            color="neutral"
+            variant="subtle"
+            class="gap-2 px-2.5 py-1 font-sans text-[11px] font-normal leading-[16.5px] normal-case tracking-normal text-faint"
+          >
             <svg width="26" height="6" viewBox="0 0 26 6" aria-hidden="true">
               <line
                 x1="1"
@@ -76,7 +82,7 @@ const legend = [
               />
             </svg>
             {{ item.label }}
-          </span>
+          </UBadge>
         </div>
         <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">click a node</p>
       </div>
@@ -129,8 +135,7 @@ const legend = [
             stroke="#05060b"
             stroke-width="5"
             paint-order="stroke"
-            class="font-mono"
-            style="font-size: 9.5px"
+            class="font-mono text-[9.5px]"
           >
             {{ edge.label }}
           </text>
@@ -164,8 +169,7 @@ const legend = [
             :x="node.x + 14"
             :y="node.y + 24"
             :fill="node.color"
-            class="font-mono"
-            style="font-size: 9px; letter-spacing: 0.18em"
+            class="font-mono text-[9px] tracking-[0.18em]"
           >
             {{ kindLabel[node.kind] }}
           </text>
@@ -173,7 +177,7 @@ const legend = [
             :x="node.x + 14"
             :y="node.y + (node.kind === 'core' ? 46 : 42)"
             fill="#e8eaf2"
-            style="font-size: 13px; font-weight: 600"
+            class="text-[13px] font-semibold"
           >
             {{ node.name }}
           </text>
@@ -181,7 +185,7 @@ const legend = [
             :x="node.x + 14"
             :y="node.y + (node.kind === 'core' ? 66 : 57)"
             fill="#9aa1b9"
-            style="font-size: 10.5px"
+            class="text-[10.5px]"
           >
             {{ node.cn }}
           </text>
@@ -190,8 +194,7 @@ const legend = [
             :x="node.x + 14"
             :y="node.y + 84"
             fill="#6b7189"
-            class="font-mono"
-            style="font-size: 9px"
+            class="font-mono text-[9px]"
           >
             :{{ node.port }} · orders aggregate
           </text>
@@ -201,9 +204,9 @@ const legend = [
       <p class="mt-2 text-[11px] leading-relaxed text-faint">
         异步链路经 RabbitMQ 投递，图中的虚线不代表点对点长连接。同步链路一律带超时与熔断。
       </p>
-    </div>
+    </UCard>
 
-    <div class="panel relative overflow-hidden p-6">
+    <UCard :ui="{ body: 'p-6 sm:p-6' }">
       <div
         class="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full blur-3xl"
         :style="{ backgroundColor: `${active.color}22` }"
@@ -249,6 +252,6 @@ const legend = [
           </dl>
         </div>
       </Transition>
-    </div>
+    </UCard>
   </div>
 </template>

@@ -7,7 +7,7 @@
 
     <a href="#main"
       class="sr-only z-70 rounded-full bg-ion px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
-      跳到主内容
+      {{ $t('chrome.skipToMain') }}
     </a>
 
     <main id="main" class="relative z-10">

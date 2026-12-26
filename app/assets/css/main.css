@@ -1,4 +1,24 @@
 @import 'tailwindcss';
+@import '@nuxt/ui';
+
+/* Tailwind scans nuxt.config.ts for pageTransition utility classes. */
+@source '../../../nuxt.config.ts';
+
+/* Brand ramp. ion is a custom palette so Nuxt UI can build primary-50..950;
+   aqua/secondary/info reuse Tailwind's built-in cyan (#22d3ee = cyan-400). */
+@theme static {
+  --color-ion-50: #f4f1ff;
+  --color-ion-100: #ebe5ff;
+  --color-ion-200: #d9ceff;
+  --color-ion-300: #bda9ff;
+  --color-ion-400: #a78bfa;
+  --color-ion-500: #7c5cff;
+  --color-ion-600: #6a46f2;
+  --color-ion-700: #5835d6;
+  --color-ion-800: #472bb0;
+  --color-ion-900: #3a258c;
+  --color-ion-950: #21144f;
+}
 
 @theme {
   --font-sans:
@@ -11,7 +31,6 @@
   --color-void: #05060b;
   --color-ink: #080a11;
   --color-panel: #0c0f19;
-  --color-elevated: #111422;
   --color-line: rgb(255 255 255 / 0.08);
   --color-mist: #9aa1b9;
   --color-faint: #6b7189;
@@ -23,396 +42,97 @@
   --color-amber: #ffb86b;
   --color-rose: #ff7a9c;
 
-  --radius-4xl: 2rem;
-
-  --shadow-glow: 0 0 0 1px rgb(124 92 255 / 0.25), 0 20px 80px -20px rgb(124 92 255 / 0.55);
-
-  --animate-float: float 9s ease-in-out infinite;
+  /* Only ambient loops Tailwind doesn't ship. Marquee uses Nuxt UI's UMarquee;
+     rotations, ping and pulse use Tailwind's built-in animate-* utilities. */
   --animate-drift: drift 28s linear infinite;
-  --animate-spin-slow: spin 26s linear infinite;
-  --animate-pulse-soft: pulse-soft 3.2s ease-in-out infinite;
-  --animate-shimmer: shimmer 3.6s linear infinite;
-  --animate-marquee: marquee 42s linear infinite;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -14px, 0);
-  }
+  --animate-dash-flow: dash-flow 3.2s linear infinite;
+  --animate-edge-dash: edge-dash 2.4s linear infinite;
+  --animate-rail-run: rail-run 4.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-error-rise: error-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes drift {
-  0% {
-    transform: translate3d(-4%, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(4%, -3%, 0) scale(1.08);
-  }
-  100% {
-    transform: translate3d(-4%, 0, 0) scale(1);
-  }
+  0%, 100% { transform: translate3d(-4%, 0, 0) scale(1); }
+  50% { transform: translate3d(4%, -3%, 0) scale(1.08); }
 }
-
-@keyframes pulse-soft {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 @keyframes dash-flow {
-  to {
-    stroke-dashoffset: -1000;
-  }
+  to { stroke-dashoffset: -1000; }
+}
+@keyframes edge-dash {
+  to { stroke-dashoffset: -22; }
+}
+@keyframes rail-run {
+  0% { top: 0; opacity: 0; }
+  12%, 85% { opacity: 1; }
+  100% { top: calc(100% - 7px); opacity: 0; }
+}
+@keyframes error-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes orbit {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* Nuxt UI runtime variables. Semantic colors come from app.config.ts (primary: ion,
+   secondary/info: cyan); only the brand-tuned tones and obsidian surfaces live here. */
+:root {
+  --ui-radius: 0.25rem;
+  --ui-container: 1240px;
+  --ui-header-height: 4rem;
 }
+.dark {
+  --ui-success: #d4ff6b;
+  --ui-warning: #ffb86b;
+  --ui-error: #ff7a9c;
 
-@keyframes ping-ring {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.7;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
+  --ui-bg: var(--color-void);
+  --ui-bg-muted: var(--color-ink);
+  --ui-bg-elevated: var(--color-panel);
+  --ui-bg-accented: #111422;
+  --ui-bg-inverted: #ffffff;
+
+  --ui-border: var(--color-line);
+  --ui-border-muted: rgb(255 255 255 / 0.06);
+  --ui-border-accented: rgb(255 255 255 / 0.14);
+  --ui-border-inverted: #ffffff;
+
+  --ui-text-dimmed: var(--color-faint);
+  --ui-text-muted: #8b91a8;
+  --ui-text-toned: var(--color-mist);
+  --ui-text: #c9cddb;
+  --ui-text-highlighted: #ffffff;
+  --ui-text-inverted: #05060b;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    @apply scroll-smooth overflow-x-clip antialiased;
     color-scheme: dark;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    scrollbar-width: thin;
+    scrollbar-color: #2a2450 #070810;
   }
-
   body {
-    background-color: var(--color-void);
+    @apply overflow-x-hidden bg-void font-sans;
     color: rgb(236 238 248 / 0.92);
-    font-family: var(--font-sans);
-    overflow-x: hidden;
     font-feature-settings: 'cv11', 'ss01';
   }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
-
-  ::selection {
-    background: rgb(124 92 255 / 0.85);
-    color: #fff;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-aqua);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: #070810;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: linear-gradient(#2a2450, #171a2c);
-    border-radius: 999px;
-    border: 2px solid #070810;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(#3d3370, #202439);
-  }
+  h1, h2, h3, h4 { @apply font-display tracking-[-0.02em] text-balance; }
+  p { @apply text-pretty; }
+  button:not(:disabled), [role='button']:not(:disabled) { @apply cursor-pointer; }
+  ::selection { @apply bg-ion/85 text-white; }
+  :focus-visible { @apply rounded-[4px] outline-2 outline-offset-[3px] outline-aqua; }
 }
 
-@layer components {
-  .shell {
-    width: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .shell {
-      padding-inline: 2rem;
-    }
-  }
-
-  .panel {
-    position: relative;
-    border-radius: 1.25rem;
-    border: 1px solid rgb(255 255 255 / 0.08);
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.012)),
-      rgb(8 10 17 / 0.72);
-    backdrop-filter: blur(14px);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.05),
-      0 24px 60px -40px rgb(0 0 0 / 0.9);
-  }
-
-  .panel-hover {
-    transition:
-      border-color 0.35s ease,
-      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.35s ease,
-      background-color 0.35s ease;
-  }
-
-  .panel-hover:hover {
-    border-color: rgb(124 92 255 / 0.4);
-    transform: translateY(-4px);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.08),
-      0 30px 80px -40px rgb(124 92 255 / 0.55);
-  }
-
-  .glass {
-    background: rgb(6 7 13 / 0.72);
-    backdrop-filter: blur(18px) saturate(140%);
-  }
-
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    background: rgb(255 255 255 / 0.035);
-    padding: 0.3rem 0.7rem;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(226 229 242 / 0.72);
-  }
-
-  .text-gradient {
-    background: linear-gradient(100deg, #fff 8%, #c8b8ff 34%, #7c5cff 58%, #22d3ee 88%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .text-gradient-soft {
-    background: linear-gradient(180deg, #fff, #a6a9c4);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .grid-fade {
-    background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 75%);
-  }
-
-  .dot-grid {
-    background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 65% 65% at 50% 45%, #000 0%, transparent 78%);
-  }
-
-  .hairline-x {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.14), transparent);
-  }
-
-  .kicker {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: rgb(167 139 250 / 0.85);
-  }
-
-  .link-underline {
-    position: relative;
-  }
-
-  .link-underline::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    height: 1px;
-    width: 100%;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .link-underline:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-
-  .code-window {
-    border-radius: 1rem;
-    border: 1px solid rgb(255 255 255 / 0.09);
-    background: linear-gradient(180deg, #0b0d16, #070810);
-    box-shadow:
-      inset 0 1px 0 0 rgb(255 255 255 / 0.06),
-      0 40px 100px -50px rgb(0 0 0 / 1);
-    overflow: hidden;
-  }
-
-  .scroll-thin {
-    scrollbar-width: thin;
-    scrollbar-color: #2a2447 transparent;
-  }
-
-  .scroll-thin::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  .scroll-thin::-webkit-scrollbar-thumb {
-    background: #241f3d;
-    border-radius: 999px;
-  }
-
-  .noscroll {
-    overflow: hidden;
-  }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  .bg-radial-ion {
-    background-image: radial-gradient(circle at 50% 50%, rgb(124 92 255 / 0.22), transparent 65%);
-  }
-
-  .mask-fade-y {
-    mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
-  }
-
-  .mask-fade-x {
-    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-  }
-
-  .perspective-1200 {
-    perspective: 1200px;
-  }
-
-  .preserve-3d {
-    transform-style: preserve-3d;
-  }
-}
-
-/* ── Code syntax tokens ─────────────────────────────────────────── */
-.tok-comment {
-  color: #5f6885;
-  font-style: italic;
-}
-.tok-keyword {
-  color: #c792ea;
-}
-.tok-string {
-  color: #c3e88d;
-}
-.tok-number {
-  color: #f78c6c;
-}
-.tok-type {
-  color: #82aaff;
-}
-.tok-attr {
-  color: #ffcb6b;
-}
-.tok-func {
-  color: #89ddff;
-}
-.tok-punct {
-  color: #7f859e;
-}
-.tok-preproc {
-  color: #f07178;
-}
-
-/* ── Page transitions ───────────────────────────────────────────── */
-.page-enter-active,
-.page-leave-active {
-  transition:
-    opacity 0.38s ease,
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.38s ease;
-}
-
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(14px) scale(0.995);
-  filter: blur(8px);
-}
-
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-8px) scale(0.998);
-  filter: blur(8px);
+/* Four cross-cutting primitives; every other style is a utility in the template. */
+@utility shell { @apply mx-auto w-full max-w-[1240px] px-5 md:px-8; }
+@utility section-pad { @apply py-20 sm:py-24; }
+@utility kicker { @apply font-mono text-[0.68rem] uppercase tracking-[0.24em] text-ion-soft/85; }
+@utility link-underline {
+  @apply relative after:absolute after:inset-x-0 after:-bottom-[3px] after:h-px after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-[350ms] after:ease-[cubic-bezier(0.22,1,0.36,1)] after:content-[''] hover:after:origin-left hover:after:scale-x-100;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

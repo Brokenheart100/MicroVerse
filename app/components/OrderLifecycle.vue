@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { AnimatePresence, Motion } from 'motion-v'
-import { ChevronRight, RotateCcw } from 'lucide-vue-next'
 import { orderStates, orderTransitions } from '~/data/ddd'
 
 const activeId = ref('confirmed')
@@ -10,7 +9,7 @@ const canCancel = computed(() => orderTransitions.some((t) => t.from === activeI
 </script>
 
 <template>
-  <div class="panel overflow-hidden">
+  <UCard :ui="{ body: 'p-0 sm:p-0' }">
     <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
       <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Order lifecycle</span>
       <span class="font-mono text-[9px] text-white/20">click a state</span>
@@ -19,7 +18,13 @@ const canCancel = computed(() => orderTransitions.some((t) => t.from === activeI
     <div class="overflow-x-auto px-4 py-6 sm:px-6">
       <div class="flex min-w-[560px] items-center">
         <template v-for="(state, i) in orderStates" :key="state.id">
-          <button type="button" class="group relative flex flex-1 flex-col items-center gap-2.5" @click="activeId = state.id">
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            class="group relative flex flex-1 flex-col items-center gap-2.5 rounded-none bg-transparent p-0 text-center font-normal leading-normal hover:bg-transparent active:bg-transparent"
+            @click="activeId = state.id"
+          >
             <span class="relative">
               <Motion
                 v-if="activeId === state.id"
@@ -40,8 +45,8 @@ const canCancel = computed(() => orderTransitions.some((t) => t.from === activeI
               <span class="block text-[11.5px] transition-colors duration-300" :class="activeId === state.id ? 'text-white' : 'text-white/40'">{{ state.label }}</span>
               <span class="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.12em]" :class="activeId === state.id ? 'text-white/45' : 'text-white/20'">{{ state.en }}</span>
             </span>
-          </button>
-          <ChevronRight v-if="i < orderStates.length - 1" class="mb-7 h-3.5 w-3.5 shrink-0 text-white/15" />
+          </UButton>
+          <UIcon v-if="i < orderStates.length - 1" name="i-lucide-chevron-right" class="mb-7 size-3.5 shrink-0 text-white/15" />
         </template>
       </div>
     </div>
@@ -59,28 +64,33 @@ const canCancel = computed(() => orderTransitions.some((t) => t.from === activeI
             <span class="font-display text-lg text-white">{{ active.label }}</span>
             <span class="h-3 w-px bg-white/15" />
             <span class="font-mono text-[9px] uppercase tracking-[0.16em]" :style="{ color: active.color }">{{ active.en }}</span>
-            <span v-if="canCancel" class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-rose/20 bg-rose/[0.06] px-2.5 py-1 font-mono text-[9px] text-rose/70">
-              <RotateCcw class="h-3 w-3" /> 允许取消
-            </span>
+            <UBadge
+              v-if="canCancel"
+              color="error"
+              variant="subtle"
+              leading-icon="i-lucide-rotate-ccw"
+              label="允许取消"
+              class="ml-auto gap-1.5 rounded-full border border-rose/20 bg-rose/[0.06] px-2.5 py-1 font-mono text-[9px] font-normal leading-normal tracking-normal text-rose/70 ring-0"
+            />
           </div>
           <p class="mt-3 text-[12.5px] leading-relaxed text-white/50">{{ active.guard }}</p>
 
           <div class="mt-4 flex flex-wrap items-center gap-2">
             <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-white/25">next</span>
             <template v-if="outgoing.length">
-              <span
+              <UBadge
                 v-for="t in outgoing"
                 :key="`${t.from}-${t.to}`"
-                class="rounded-md border px-2 py-1 font-mono text-[10px]"
+                :color="t.type === 'cancel' ? 'error' : 'success'"
+                variant="subtle"
+                class="rounded-md border px-2 py-1 font-mono text-[10px] font-normal normal-case leading-normal tracking-normal ring-0"
                 :class="t.type === 'cancel' ? 'border-rose/20 bg-rose/[0.05] text-rose/60' : 'border-lime/20 bg-lime/[0.05] text-lime/70'"
-              >
-                {{ t.event }} → {{ t.to }}
-              </span>
+              >{{ t.event }} → {{ t.to }}</UBadge>
             </template>
             <span v-else class="font-mono text-[10px] text-white/25">终态 · 只读</span>
           </div>
         </Motion>
       </AnimatePresence>
     </div>
-  </div>
+  </UCard>
 </template>

@@ -1,15 +1,26 @@
+export type NavKey = 'architecture' | 'ddd' | 'cqrs' | 'distributed' | 'stack' | 'code'
+
 export interface NavItem {
-  label: string
-  en: string
+  key: NavKey
   to: string
   index: string
 }
 
+export interface ResolvedNavItem extends NavItem {
+  label: string
+  en: string
+}
+
+/**
+ * Route table for the six chapters. Labels live only in i18n/locales/zh-CN.json
+ * and are resolved through useSiteNav(); adding a route without its nav keys
+ * fails tests/unit/i18n.spec.ts.
+ */
 export const siteNav: NavItem[] = [
-  { label: '架构', en: 'Architecture', to: '/architecture', index: '01' },
-  { label: '领域', en: 'Domain', to: '/ddd', index: '02' },
-  { label: 'CQRS', en: 'CQRS', to: '/cqrs', index: '03' },
-  { label: '分布式', en: 'Distributed', to: '/distributed', index: '04' },
-  { label: '技术栈', en: 'Stack', to: '/stack', index: '05' },
-  { label: '代码', en: 'Code', to: '/code', index: '06' },
+  { key: 'architecture', to: '/architecture', index: '01' },
+  { key: 'ddd', to: '/ddd', index: '02' },
+  { key: 'cqrs', to: '/cqrs', index: '03' },
+  { key: 'distributed', to: '/distributed', index: '04' },
+  { key: 'stack', to: '/stack', index: '05' },
+  { key: 'code', to: '/code', index: '06' },
 ]

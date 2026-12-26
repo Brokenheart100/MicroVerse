@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { AnimatePresence, Motion } from 'motion-v'
-import { ArrowUpRight, Menu, X } from 'lucide-vue-next'
-import { siteNav } from '~/data/nav'
+import { Motion, useMotionValueEvent, useScroll } from 'motion-v'
 
 const route = useRoute()
-const scrolled = ref(false)
+const { t } = useI18n()
+const nav = useSiteNav()
 const open = ref(false)
 
-const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
-
-function onScroll() {
-  scrolled.value = window.scrollY > 12
-}
-
-watch(open, (value) => {
-  if (import.meta.client) document.documentElement.classList.toggle('noscroll', value)
+// motion-v subscribes to the window scroll once and disposes with the component;
+// useMotionValueEvent unsubscribes on unmount, so no manual listeners are needed.
+const { scrollY } = useScroll()
+const scrolled = ref(scrollY.get() > 12)
+useMotionValueEvent(scrollY, 'change', (y) => {
+  scrolled.value = y > 12
 })
+
+const isActive = (to: string) => route.path === to || route.path.startsWith(`${to}/`)
 
 watch(
   () => route.fullPath,
@@ -23,16 +22,6 @@ watch(
     open.value = false
   },
 )
-
-onMounted(() => {
-  onScroll()
-  window.addEventListener('scroll', onScroll, { passive: true })
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll)
-  document.documentElement.classList.remove('noscroll')
-})
 </script>
 
 <template>
@@ -48,9 +37,9 @@ onBeforeUnmount(() => {
       >
         <AppLogo size="sm" />
 
-        <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex" aria-label="主导航">
+        <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex" :aria-label="t('chrome.mainNav')">
           <NuxtLink
-            v-for="item in siteNav"
+            v-for="item in nav"
             :key="item.to"
             :to="item.to"
             class="group relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300"
@@ -72,62 +61,83 @@ onBeforeUnmount(() => {
         </nav>
 
         <div class="flex items-center gap-2">
-          <NuxtLink
+          <UButton
             to="/code"
-            class="group hidden items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] py-2 pl-4 pr-3 text-[12.5px] font-medium text-white/90 transition-all duration-300 hover:border-ion/50 hover:bg-ion/15 hover:shadow-[0_0_30px_-8px_rgba(124,92,255,0.8)] sm:inline-flex"
-          >
-            浏览代码
-            <span class="grid h-5 w-5 place-items-center rounded-full bg-white/10 transition-transform duration-300 group-hover:rotate-45 group-hover:bg-ion">
-              <ArrowUpRight class="h-3 w-3" />
-            </span>
-          </NuxtLink>
+            color="neutral"
+            variant="ghost"
+            trailing-icon="i-lucide-arrow-up-right"
+            :label="t('chrome.browseCode')"
+            class="hidden border border-white/12 bg-white/[0.04] px-4 py-2 text-[12.5px] font-medium text-white/90 hover:border-ion/50 hover:bg-ion/15 hover:text-white sm:inline-flex"
+          />
 
-          <button
-            class="grid h-9 w-9 place-items-center rounded-full border border-white/12 bg-white/[0.04] text-white/80 transition hover:bg-white/10 lg:hidden"
+          <UButton
+            color="neutral"
+            variant="ghost"
+            square
+            :icon="open ? 'i-lucide-x' : 'i-lucide-menu'"
+            :aria-label="open ? t('chrome.closeMenu') : t('chrome.openMenu')"
             :aria-expanded="open"
-            aria-label="打开菜单"
+            class="size-9 justify-center border border-white/12 bg-white/[0.04] p-0 text-white/80 hover:bg-white/10 lg:hidden"
             @click="open = !open"
-          >
-            <component :is="open ? X : Menu" class="h-4 w-4" />
-          </button>
+          />
         </div>
       </div>
     </div>
 
-    <AnimatePresence>
-      <Motion
-        v-if="open"
-        :initial="{ opacity: 0, y: -12 }"
-        :animate="{ opacity: 1, y: 0 }"
-        :exit="{ opacity: 0, y: -12 }"
-        :transition="{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }"
-        class="fixed inset-x-0 top-[76px] z-40 px-4 lg:hidden"
-      >
-        <div class="mx-auto max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#07080f]/95 p-3 shadow-[0_40px_120px_-20px_rgba(0,0,0,1)] backdrop-blur-2xl">
-          <NuxtLink
-            v-for="(item, i) in siteNav"
+    <USlideover
+      v-model:open="open"
+      :title="t('chrome.slideoverTitle')"
+      :description="t('chrome.slideoverDescription')"
+      side="right"
+      :ui="{
+        overlay: 'bg-black/70 backdrop-blur-sm',
+        content: 'border-l border-white/10 bg-[#07080f]/95 backdrop-blur-2xl',
+        header: 'border-b border-white/8 px-5',
+        title: 'font-display text-lg text-white',
+        description: 'font-mono text-[10px] uppercase tracking-[0.18em] text-faint',
+        body: 'p-4',
+        close: 'top-4 end-4',
+      }"
+    >
+      <template #body>
+        <nav class="space-y-1" :aria-label="t('chrome.mobileNav')">
+          <UButton
+            v-for="item in nav"
             :key="item.to"
             :to="item.to"
-            class="flex items-center justify-between rounded-2xl px-4 py-3.5 transition-colors hover:bg-white/[0.06]"
-            :class="isActive(item.to) ? 'bg-white/[0.05] text-white' : 'text-mist'"
+            block
+            color="neutral"
+            :variant="isActive(item.to) ? 'soft' : 'ghost'"
+            class="rounded-2xl px-4 py-3.5 text-left"
+            :class="isActive(item.to) ? 'text-white' : 'text-mist'"
+            :ui="{ label: 'min-w-0 flex-1' }"
+            @click="open = false"
           >
-            <span class="flex items-baseline gap-3">
-              <span class="font-mono text-[10px] text-faint">{{ item.index }}</span>
-              <span class="text-[15px] font-medium">{{ item.label }}</span>
+            <span class="flex w-full items-center justify-between gap-3">
+              <span class="flex items-baseline gap-3">
+                <span class="font-mono text-[10px] text-faint">{{ item.index }}</span>
+                <span class="text-[15px] font-medium">{{ item.label }}</span>
+              </span>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-faint">{{ item.en }}</span>
             </span>
-            <span class="font-mono text-[10px] uppercase tracking-widest text-faint">{{ item.en }}</span>
-          </NuxtLink>
-          <div class="mt-2 border-t border-white/8 pt-2">
-            <NuxtLink
+          </UButton>
+
+          <div class="mt-3 border-t border-white/8 pt-3">
+            <UButton
               to="/code"
-              class="flex items-center justify-between rounded-2xl bg-ion/15 px-4 py-3.5 text-[15px] font-medium text-white"
+              block
+              color="primary"
+              variant="soft"
+              trailing-icon="i-lucide-arrow-up-right"
+              class="rounded-2xl px-4 py-3.5 text-[15px]"
+              :ui="{ label: 'flex-1 text-left' }"
+              @click="open = false"
             >
-              浏览 C# 代码
-              <ArrowUpRight class="h-4 w-4" />
-            </NuxtLink>
+              {{ t('chrome.browseCodeFull') }}
+            </UButton>
           </div>
-        </div>
-      </Motion>
-    </AnimatePresence>
+        </nav>
+      </template>
+    </USlideover>
   </header>
 </template>

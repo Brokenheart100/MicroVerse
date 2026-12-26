@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { ArrowUp, ArrowUpRight } from 'lucide-vue-next'
-import { siteNav } from '~/data/nav'
-
+const { t } = useI18n()
+const nav = useSiteNav()
 const year = 2026
+const stackChips = ['.NET 10 LTS', 'EF Core 10', 'Aspire', 'MassTransit', 'OpenTelemetry']
+
+const extendedLinks = computed(() => [
+  { label: t('footer.links.microservices'), href: 'https://learn.microsoft.com/dotnet/architecture/microservices/' },
+  { label: t('footer.links.cqrs'), href: 'https://martinfowler.com/bliki/CQRS.html' },
+  { label: t('footer.links.aspire'), href: 'https://learn.microsoft.com/dotnet/aspire/' },
+])
 
 function toTop() {
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -19,23 +25,18 @@ function toTop() {
         <div>
           <AppLogo />
           <p class="mt-6 max-w-md text-[15px] leading-relaxed text-mist">
-            NEXUS 是一个<strong class="font-medium text-white/90">可交互的架构蓝本</strong>：用动画、代码与决策记录，把分布式 .NET
-            系统中的整洁架构、DDD、CQRS 与依赖倒置讲透。
+            {{ t('footer.tagline.lead') }}<strong class="font-medium text-white/90">{{ t('footer.tagline.strong') }}</strong>{{ t('footer.tagline.rest') }}
           </p>
           <div class="mt-7 flex flex-wrap gap-2">
-            <span class="chip">.NET 10 LTS</span>
-            <span class="chip">EF Core 10</span>
-            <span class="chip">Aspire</span>
-            <span class="chip">MassTransit</span>
-            <span class="chip">OpenTelemetry</span>
+            <UBadge v-for="tech in stackChips" :key="tech">{{ tech }}</UBadge>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-8">
           <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">章节</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">{{ t('footer.chapters') }}</p>
             <ul class="mt-4 space-y-3">
-              <li v-for="item in siteNav" :key="item.to">
+              <li v-for="item in nav" :key="item.to">
                 <NuxtLink :to="item.to" class="link-underline text-[14px] text-mist transition-colors hover:text-white">
                   {{ item.label }}
                 </NuxtLink>
@@ -43,44 +44,22 @@ function toTop() {
             </ul>
           </div>
           <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">延伸</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">{{ t('footer.extended') }}</p>
             <ul class="mt-4 space-y-3">
-              <li>
+              <li v-for="link in extendedLinks" :key="link.href">
                 <a
-                  href="https://learn.microsoft.com/dotnet/architecture/microservices/"
+                  :href="link.href"
                   target="_blank"
                   rel="noopener"
                   class="group inline-flex items-center gap-1 text-[14px] text-mist transition-colors hover:text-white"
                 >
-                  .NET 微服务指南
-                  <ArrowUpRight class="h-3.5 w-3.5 text-faint transition-colors group-hover:text-aqua" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://martinfowler.com/bliki/CQRS.html"
-                  target="_blank"
-                  rel="noopener"
-                  class="group inline-flex items-center gap-1 text-[14px] text-mist transition-colors hover:text-white"
-                >
-                  Fowler · CQRS
-                  <ArrowUpRight class="h-3.5 w-3.5 text-faint transition-colors group-hover:text-aqua" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://learn.microsoft.com/dotnet/aspire/"
-                  target="_blank"
-                  rel="noopener"
-                  class="group inline-flex items-center gap-1 text-[14px] text-mist transition-colors hover:text-white"
-                >
-                  .NET Aspire
-                  <ArrowUpRight class="h-3.5 w-3.5 text-faint transition-colors group-hover:text-aqua" />
+                  {{ link.label }}
+                  <UIcon name="i-lucide-arrow-up-right" class="size-3.5 text-faint transition-colors group-hover:text-aqua" />
                 </a>
               </li>
               <li>
                 <NuxtLink to="/code" class="link-underline text-[14px] text-mist transition-colors hover:text-white">
-                  代码目录
+                  {{ t('footer.links.codeIndex') }}
                 </NuxtLink>
               </li>
             </ul>
@@ -88,19 +67,21 @@ function toTop() {
         </div>
       </div>
 
-      <div class="hairline-x mt-14" />
+      <div class="mt-14 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
 
       <div class="mt-6 flex flex-col gap-4 text-[12px] text-faint sm:flex-row sm:items-center sm:justify-between">
-        <p class="font-mono">© {{ year }} NEXUS ARCHITECTURE LAB · 架构演示项目</p>
+        <p class="font-mono">{{ t('footer.copyright', { year }) }}</p>
         <div class="flex items-center gap-5">
-          <span class="font-mono">Nuxt 4 · Vue 3 · Motion</span>
-          <button
-            class="group inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest text-mist transition hover:border-ion/50 hover:text-white"
+          <span class="font-mono">Nuxt 4 · Vue 3 · Nuxt UI · Motion</span>
+          <UButton
+            color="neutral"
+            variant="outline"
+            size="xs"
+            trailing-icon="i-lucide-arrow-up"
+            :label="t('footer.top')"
+            class="px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest"
             @click="toTop"
-          >
-            Top
-            <ArrowUp class="h-3 w-3 transition-transform group-hover:-translate-y-0.5" />
-          </button>
+          />
         </div>
       </div>
 

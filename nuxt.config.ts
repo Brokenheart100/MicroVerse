@@ -1,16 +1,74 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import tailwindcss from '@tailwindcss/vite'
-
 // GitHub Pages project sites are served from /<repo>/. The deploy workflow
 // passes that prefix through NUXT_APP_BASE_URL; locally it stays "/".
 const rawBase = process.env.NUXT_APP_BASE_URL?.trim() || '/'
 const baseURL = rawBase === '/' ? '/' : `/${rawBase.replace(/^\/+|\/+$/g, '')}/`
 
 export default defineNuxtConfig({
+  modules: [
+    '@nuxt/eslint',
+    '@nuxt/hints',
+    '@nuxt/image',
+    '@nuxtjs/i18n',
+    '@nuxtjs/color-mode',
+    '@nuxt/ui',
+    'motion-v/nuxt',
+  ],
+
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
-  modules: ['motion-v/nuxt'],
+  // Nuxt Hints: Web Vitals, hydration, HTML validation and lazy-load hints in DevTools.
+  hints: {
+    devtools: true,
+  },
+
+  // Nuxt Image: IPX in dev/SSR; static generate automatically switches to ipxStatic.
+  image: {
+    quality: 82,
+  },
+
+  // Nuxt i18n: the content corpus is Chinese; shared chrome strings live in
+  // i18n/locales/zh-CN.json so more locales can be added without touching pages.
+  i18n: {
+    locales: [
+      {
+        code: 'zh-CN',
+        language: 'zh-CN',
+        file: 'zh-CN.json',
+        name: '简体中文',
+      },
+    ],
+    defaultLocale: 'zh-CN',
+    strategy: 'no_prefix',
+    langDir: 'locales',
+    detectBrowserLanguage: false,
+  },
+
+  // Nuxt ESLint: generated flat config lives in .nuxt/eslint.config.mjs and is
+  // re-exported by the root eslint.config.mjs.
+  // Correctness-focused lint: Vue/Nuxt/import rules stay on; the codebase keeps
+  // its own Prettier-like formatting instead of the stylistic preset.
+  eslint: {
+    config: {
+      stylistic: false,
+    },
+  },
+
+  // Fonts are self-hosted through @fontsource-variable packages below, so the
+  // @nuxt/fonts provider is disabled to keep builds offline-safe.
+  ui: {
+    fonts: false,
+  },
+
+  // NEXUS is a dark-only observatory. Pin the color mode so Nuxt UI semantic
+  // tokens and Tailwind's `dark:` variant always resolve to the obsidian theme.
+  colorMode: {
+    preference: 'dark',
+    fallback: 'dark',
+    classSuffix: '',
+    storageKey: 'nexus-color-mode',
+  },
 
   css: [
     '@fontsource-variable/inter/index.css',
@@ -19,15 +77,20 @@ export default defineNuxtConfig({
     '~/assets/css/main.css',
   ],
 
-  vite: {
-    plugins: [tailwindcss()],
-  },
-
   app: {
     baseURL,
-    pageTransition: { name: 'page', mode: 'out-in' },
+    pageTransition: {
+      name: 'page',
+      mode: 'out-in',
+      enterActiveClass: 'transition-[opacity,transform,filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+      enterFromClass: 'opacity-0 translate-y-3.5 scale-[0.995] blur-[8px]',
+      enterToClass: 'opacity-100 translate-y-0 scale-100 blur-[0px]',
+      leaveActiveClass: 'transition-[opacity,transform,filter] duration-[380ms] ease-out',
+      leaveFromClass: 'opacity-100 translate-y-0 scale-100 blur-[0px]',
+      leaveToClass: 'opacity-0 -translate-y-2 scale-[0.998] blur-[8px]',
+    },
     head: {
-      htmlAttrs: { lang: 'zh-CN' },
+      htmlAttrs: { lang: 'zh-CN', class: 'dark' },
       title: 'NEXUS · .NET 微服务整洁架构',
       titleTemplate: '%s · NEXUS',
       meta: [

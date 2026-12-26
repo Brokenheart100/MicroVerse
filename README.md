@@ -4,7 +4,7 @@
 
 > **整洁架构** 划清依赖方向 · **DDD** 划定业务边界 · **CQRS** 分离读写模型 · **依赖倒置** 让核心不依赖基础设施。
 
-围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。
+围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4** 构建，并保留 obsidian / ion / aqua 的 NEXUS 主题。
 
 ---
 
@@ -21,8 +21,12 @@ pnpm dev          # http://localhost:3000
 ```bash
 pnpm build        # SSR 产物在 .output/
 pnpm preview      # 本地预览生产构建
-pnpm generate     # 需要纯静态托管时生成静态站点
+pnpm generate     # 需要纯静态托管时生成静态站点（自动预生成 _ipx 图片）
 pnpm typecheck    # vue-tsc 类型检查
+pnpm lint         # ESLint flat config（pnpm lint:fix 自动修复）
+pnpm test         # Vitest 单测 + e2e（e2e 用本机 Chrome 构建并驱动）
+pnpm test:unit    # 只跑 tests/unit
+pnpm test:e2e     # 只跑 tests/e2e（Chrome channel，不用 Edge）
 ```
 
 > 项目由 Nuxt 官方脚手架创建：
@@ -35,7 +39,7 @@ pnpm typecheck    # vue-tsc 类型检查
 | 路由 | 章节 | 你会看到什么 |
 | --- | --- | --- |
 | `/` | 序章 | 可交互的四层依赖堆叠、技术栈跑马灯、四条核心原则、7 步请求流水线、7 个上下文预览 |
-| `/architecture` | 01 整洁架构 | 可点击的同心层环、依赖规则矩阵、DIP 三个文件闭环、解决方案树、`.csproj` 约束、架构测试、6 条 ADR、6 个伪整洁架构反模式 |
+| `/architecture` | 01 整洁架构 | 可点击的同心层环、依赖规则矩阵、DIP 三个文件闭环、项目总览（由文件蓝图派生）、**91 节点 Clean Architecture 文件蓝图（UTree 可点击目录树 + NuxtImg 蓝图）**、`.csproj` 约束、架构测试、6 条 ADR、6 个伪整洁架构反模式 |
 | `/ddd` | 02 领域驱动 | 可选择的上下文地图、统一语言表、6 个战术构件、Order 聚合拆解（实体 / 值对象 / 领域事件 / EF 映射）、订单状态机、6 个常见陷阱 |
 | `/cqrs` | 03 CQRS | 写侧 / 读侧对照、8 段 Wolverine 消息旅程播放器（可注入校验失败）、中间件顺序、4 段真实代码、一致性光谱、投影重建、什么时候不该 CQRS |
 | `/distributed` | 04 分布式 | 服务拓扑、同步 / 异步决策、Saga 正向执行与补偿（可注入支付 / 物流失败）、Outbox + Inbox、6 个弹性策略、OTel 瀑布图、8 个分布式谬误 |
@@ -111,8 +115,8 @@ public void Domain_should_not_depend_on_infrastructure()
 
 - **聚合根**：`Order : AggregateRoot<OrderId>`，所有状态修改必须经过领域方法。
 - **实体**：`OrderLine : Entity<OrderLineId>`，只允许通过聚合根访问。
-- **值对象**：`Money`、`Address`、`OrderStatus`，不可变，自带校验。
-- **领域事件**：`OrderPlaced`、`OrderConfirmed`、`OrderShipped`，在状态变更后登记，由工作单元统一派发。
+- **值对象**：`Money`、`Address`，不可变，自带校验；`OrderStatus` 是状态枚举，迁移规则留在聚合。
+- **领域事件**：`OrderPlaced`、`OrderConfirmed`、`OrderPaid`、`OrderShipped`、`OrderCompleted`、`OrderCancelled` 等，在状态变更后登记，由工作单元统一派发；跨边界前由 Handler 转成集成事件。
 - **不变量**：至少一行、状态单向、金额快照；跨聚合一致性交给 Saga，而不是数据库锁。
 
 ```csharp
@@ -127,7 +131,7 @@ public Result Confirm(IClock clock)
 }
 ```
 
-状态机：`Draft → Confirmed → Paid → Shipped → Completed`，任意可取消状态可进入 `Cancelled`，不可回退。
+状态机：`Draft → Confirmed → Paid → Shipped → Completed`，不可回退；`Draft / Confirmed / Paid` 可取消进入 `Cancelled`（含 `StockRejected` / `RefundIssued` 场景），`Shipped / Completed` 不可取消。
 
 ---
 
@@ -184,14 +188,43 @@ POST /orders
 
 ---
 
+## 模块与工程化
+
+界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4**，并在同一套配置中接入了图像、国际化、主题、提示、Lint 与测试：
+
+| 模块 | 在项目里做什么 |
+| --- | --- |
+| `@nuxt/ui` | 组件基座（UApp / UButton / UBadge / UCard / UTabs / USelect / USlideover / UTooltip / UAlert / UIcon）；`@nuxtjs/color-mode` 由 Nuxt UI 复用同一实例 |
+| `@nuxtjs/color-mode` | 显式注册；固定 `dark`、`classSuffix: ''`、`storageKey: 'nexus-color-mode'`，`html.dark` 常驻，不做亮色切换 |
+| `@nuxt/image` | `<NuxtImg>` 渲染 Clean Architecture 蓝图（`public/images/clean-architecture-blueprint.svg`）；dev/SSR 用 IPX，`nuxt generate` 自动切 `ipxStatic` 预生成 `.output/public/_ipx` |
+| `@nuxtjs/i18n` | 默认 `zh-CN`、`no_prefix`；`i18n/locales/zh-CN.json` 承载共享 chrome 文案（导航、Header/Footer、章节导航、复制/Toast、404 动作）；`useSiteNav()` 解析导航；正文语料仍在 `app/data/*` |
+| `@nuxt/hints` | 开发期 DevTools Hints：Web Vitals、hydration mismatch、HTML validate、lazy-load 提示（`/__nuxt-hints`）；不参与生产行为 |
+| `@nuxt/eslint` | 生成 flat config 到 `.nuxt/eslint.config.mjs`；根 `eslint.config.mjs` 用 `withNuxt()` 包装；`pnpm lint` / `pnpm lint:fix` |
+| `@nuxt/test-utils` | Vitest 集成：`tests/unit` 纯 Node 单测 + `tests/e2e` 端到端；e2e 使用 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`，**只用本机 Google Chrome，不用 Edge** |
+
+### Nuxt UI 与主题
+
+- **组件库**：`@nuxt/ui` v4（Reka UI + Tailwind CSS v4 + tailwind-variants），在 `nuxt.config.ts` 中注册；`app/app.vue` 与 `app/error.vue` 用 `UApp` 包裹，提供 Toast、Tooltip、Slideover 等全局上下文。
+- **主题映射**：`app/app.config.ts` 把品牌色映射到 Nuxt UI 语义色（`primary: ion`、`secondary/info: cyan`、`success: lime`、`warning: amber`、`error: rose`），并统一 `UButton` / `UBadge` / `UCard` 的全局样式；`main.css` 只定义自绘的 `ion-*` 色阶（Nuxt UI 主色需要完整 50–950），`--color-aqua` 复用内置 `cyan-400`（`#22d3ee`）；`.dark` 只覆盖品牌强调色与 obsidian 表面 / 文本 / 边框变量。
+- **已迁移的交互**：Header 移动端导航用 `USlideover`，代码复制用 `UButton` + `useToast()`，代码页移动端文件选择用 `USelect`，CQRS / 分布式样例切换用 `UTabs`，技术栈筛选与 Saga 失效模式用 `UToggleGroup`，技术跑马灯用 `UMarquee`，文件蓝图目录树用 `UTree`（键盘可导航），筛选 / 播放器 / Tab 控件用 `UButton`，状态标签用 `UBadge`，内容卡片用 `UCard`，反模式告警用 `UAlert`，图标按钮提示用 `UTooltip`；所有图标统一走 `<UIcon name="i-lucide-*" />` / `icon` / `leading-icon` / `trailing-icon`（`@iconify-json/lucide` 本地打包），不再直接依赖 `lucide-vue-next`。
+- **保留的自绘部分**：`LayerRings`、`ContextMap`、`ServiceTopology`、`TraceWaterfall`、`OrderLifecycle` 的 SVG 图形本体、`CodeBlock` 的自研 C# tokenizer（`app/utils/highlight.ts`）以及 Motion 布局 / 环境动画仍为项目自有实现；Nuxt UI 接管可交互的 UI 基元，不替代可视化。
+
+### Tailwind 优先与文件拆分
+
+- **零 scoped CSS**：所有 SFC 不再包含 `<style>` / `<style scoped>`。`app/assets/css/main.css` 收敛到约 140 行，只保留 `@import`、自绘 `ion-*` 色阶、`@theme`（字体 / 颜色 / 5 个环境动画）、5 个 `@keyframes`、Nuxt UI `--ui-*` 变量、精简 base 层与 4 个 Tailwind `@utility`（`shell`、`section-pad`、`kicker`、`link-underline`）；`tests/unit/styling.spec.ts` 用 160 行预算、零 SFC `<style>` 与“无死动画”三条规则守住这条线。
+- **旧类清理**：`.panel` / `.panel-hover` / `.chip` / `.text-gradient` / `.grid-fade` / `.dot-grid` / `.hairline-x` / `.code-window` / `.scroll-thin` / `.mask-fade-*` / `.perspective-1200` / `.preserve-3d` / `.tok-*` 全部删除；卡片用 `UCard`，复杂容器内联 Tailwind 玻璃工具类，代码语法色映射到 `CodeBlock.vue` 的 Tailwind 类表，页面/元素过渡类写进 `nuxt.config.ts` 的 `app.pageTransition` 与 `<Transition>` 类 props。
+- **页面只做编排**：7 个页面均拆成薄页面（21–70 行），各 section 独立为扁平组件：`Home*`、`Architecture*`、`Ddd*`、`Cqrs*`、`Distributed*`、`Stack*`、`CodeReadingPath` / `CodeFileBrowser`；页面状态（选中项、Tab、timer）留在对应 section 内。
+- **数据模块化**：`app/data/architecture.ts`、`ddd.ts`、`cqrs.ts`、`distributed.ts`、`stack.ts`、`code.ts` 变薄 barrel，实际内容拆入 `app/data/<domain>/`；17 个 C# 源文件在 `app/data/code/files/*.ts` 中一文件一模块，是**唯一规范源码**。DDD 聚合、DIP 端口与 CQRS 样例直接 import 规范源（或从规范源切片）——只有投影器、Aspire/弹性等 `/code` 不收录的内容才独立保存；`tests/unit/code-consistency.spec.ts` 守卫跨页词汇与字段一致性。共享样例 Tab 视觉配置在 `app/utils/sampleTabs.ts`。
+- **详细文件蓝图**：`/architecture` 的 `01.4 File blueprint`：`ArchitectureStructure.vue` 用 Nuxt UI `UTree` 渲染 91 个节点的可点击目录树（数据在 `app/data/architecture-structure.ts`；扁平展开 + roving focus/方向键），右侧展示路径、层归属、职责与边界规则；顶部蓝图由 `NuxtImg` 加载。`01.3` 的项目总览由这份蓝图派生（名称/深度/备注同源），树中文件路径与 `/code` 的 17 个源文件逐一对应，并有单测守护。
+
 ## 动效系统
 
 动画不是装饰，而是用来解释依赖方向、状态迁移与失败补偿：
 
 - **Motion for Vue**（`motion-v/nuxt`）：页面过渡、滚动入场、`layoutId` 共享布局、弹簧指针视差、状态切换。
-- **CSS keyframes**：极光漂移、网格呼吸、跑马灯、轨道旋转等环境循环，避免长期占用主线程。
+- **Tailwind / Nuxt UI 动画**：技术跑马灯直接用 `UMarquee`（`--gap:2.5rem`、`--duration:46s`、暂停 on hover，Nuxt UI 自带 marquee keyframes，不再自绘）；旋转、ping、pulse 复用内置 `animate-spin`（配 `[animation-duration:26s|40s|44s|90s]`）、`animate-ping`、`animate-pulse`；Tailwind 没有的 5 个环境/一次性动效（`drift`、`dash-flow`、`edge-dash`、`rail-run`、`error-rise`）才定义在 `main.css` 的 `@theme`（`--animate-*`）与 `@keyframes`，模板用 `animate-*` + `motion-reduce:animate-none`；不再有任何组件级 `<style>` 或内联动画时长。
 - **交互式演示**：`PipelinePlayer`（8 段 Wolverine 消息旅程 + 失败注入）、`SagaPlayer`（正向 + 补偿）、`ServiceTopology`（同步 / 异步边）、`OrderLifecycle`（状态机）、`LayerRings`（同心层）。
-- **可访问性**：所有入场动画尊重 `prefers-reduced-motion`；交互控件支持键盘；颜色对比按暗色主题校准。
+- **可访问性**：所有入场动画尊重 `prefers-reduced-motion`；交互控件支持键盘；颜色对比按暗色主题校准；`HeroLayers` 图层卡片支持 Enter / Space 切换。
 
 滚动入场使用 Motion 的 `in-view-options`（motion-v 2.x 的 `whileInView` 配置），而不是 `viewport`。
 
@@ -201,48 +234,72 @@ POST /orders
 
 ```text
 app/
-├─ app.vue
-├─ error.vue                     # 自定义 404 / 运行时错误页
+├─ app.vue                       # UApp + NuxtRouteAnnouncer + NuxtLayout + NuxtPage
+├─ app.config.ts                 # Nuxt UI 主题：语义色别名 + Button / Badge / Card 全局样式
+├─ error.vue                     # 自定义 404 / 运行时错误页（同样由 UApp 包裹）
 ├─ layouts/default.vue
-├─ pages/                        # 7 个章节
+├─ pages/                        # 7 个薄页面（仅编排 section 组件）
 ├─ components/
-│  ├─ AppHeader / AppFooter / AppBackground / AppLogo
-│  ├─ RevealOnScroll / SectionHeading / PageHeader / ChapterNav
+│  ├─ AppHeader / AppFooter / AppBackground / AppLogo / AppCursorGlow
+│  ├─ RevealOnScroll / SectionHeading / PageHeader / ChapterNav / ScrollProgress
 │  ├─ CodeBlock / TechMarquee
-│  ├─ LayerRings / ContextMap / OrderLifecycle
-│  ├─ PipelinePlayer / ServiceTopology / SagaPlayer / TraceWaterfall
-│  └─ HeroLayers
-├─ data/                         # 所有文案、代码样例与拓扑数据
-│  ├─ nav.ts / home.ts
-│  ├─ architecture.ts / ddd.ts / cqrs.ts
-│  ├─ distributed.ts / stack.ts / code.ts
+│  ├─ HomeHero / HomePillars / HomePipeline / HomeContexts / HomeCodeQuote / HomeCta
+│  ├─ ArchitectureLayers / ArchitectureRules / ArchitectureDip / ArchitectureSolution
+│  ├─ ArchitectureStructure / ArchitectureAdrs / ArchitectureAntiPatterns
+│  ├─ DddContextMap / DddLanguage / DddTactics / DddAggregate / DddLifecycle / DddPitfalls
+│  ├─ CqrsSplit / CqrsPipeline / CqrsSamples / CqrsConsistency / CqrsWhenNot
+│  ├─ DistributedTopology / DistributedDecision / DistributedSaga / DistributedOutbox
+│  ├─ DistributedResilience / DistributedObservability / DistributedFallacies
+│  ├─ StackCatalog / StackReasons / StackVersions / StackRejected / StackRules
+│  ├─ CodeReadingPath / CodeFileBrowser
+│  ├─ LayerRings / ContextMap / OrderLifecycle / HeroLayers
+│  └─ PipelinePlayer / ServiceTopology / SagaPlayer / TraceWaterfall
+├─ composables/useSiteNav.ts     # i18n 化的章节导航
+├─ data/                         # 内容即数据；长数据拆到子目录，barrel 保持导入路径不变
+│  ├─ nav.ts / home.ts / architecture-structure.ts / layerColors.ts
+│  ├─ architecture.ts + architecture/ (layers / rules / dip / solution / samples / adrs / anti-patterns)
+│  ├─ ddd.ts + ddd/ · cqrs.ts + cqrs/ (samples 引用规范 C# 源码；仅投影器独立)
+│  ├─ distributed.ts + distributed/ · stack.ts + stack/
+│  └─ code.ts + code/ (files/*.ts 17 个文件各一模块)
 ├─ utils/highlight.ts            # 轻量 C# 词法高亮
-└─ assets/css/main.css           # Tailwind v4 主题令牌与组件类
+├─ utils/sampleTabs.ts           # CQRS / 分布式共享的样例 UTabs 配置
+└─ assets/css/main.css           # @theme / keyframes / --ui-* / base / 4 个 Tailwind @utility
+i18n/locales/zh-CN.json          # 共享 chrome 文案 + 导航 label/en（导航文案的唯一来源）
+public/favicon.svg
+public/images/clean-architecture-blueprint.svg
+tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、C# 样例一致性（code-consistency）、Tailwind 样式守卫
+tests/e2e/site.spec.ts           # @nuxt/test-utils e2e（本机 Chrome）
+eslint.config.mjs                # withNuxt(.nuxt/eslint.config.mjs)
+vitest.config.ts                 # Vitest defineConfig（node 环境；e2e 走 @nuxt/test-utils/e2e）
 ```
 
 内容与视图分离：改文案、换代码、加服务，只需要动 `app/data/*.ts`，页面组件负责呈现与动画。
 
 ### 新增一段代码样例
 
-1. 在 `app/data/code.ts` 的 `sourceFiles` 里追加一项（`id`、`name`、`path`、`project`、`layer`、`summary`、`tags`、`code`）。
-2. 如需出现在阅读路径中，把 `id` 加入 `readingPath`。
-3. `/code` 的筛选、分组、行数与上下篇会自动更新。
+1. 在 `app/data/code/files/` 新建一个模块（如 `money.cs` → `money.ts`），导出一个源文件对象（`id`、`name`、`path`、`project`、`layer`、`summary`、`tags`、`code`），并在 `app/data/code/files/index.ts` 按顺序注册。
+2. 如需出现在阅读路径中，把 `id` 加入 `app/data/code/reading.ts` 的 `readingPath`。
+3. 在 `app/data/architecture-structure.ts` 的目录树里补上对应节点（`tests/unit/architecture-structure.spec.ts` 会校验每个 `sourceFiles` 的 `path` 都存在于蓝图）。
+4. `/code` 的筛选、分组、行数与上下篇会自动更新。
 
 ### 新增一个章节
 
-1. 在 `app/data/nav.ts` 注册路由与序号。
-2. 新建 `app/pages/<slug>.vue`，复用 `PageHeader` / `SectionHeading` / `RevealOnScroll` / `ChapterNav`。
-3. 章节会自动进入顶部导航、上一章 / 下一章与页脚。
+1. 在 `app/data/nav.ts` 注册路由与序号，并在 `i18n/locales/zh-CN.json` 的 `nav` 里补上 label / en。
+2. 新建 `app/pages/<slug>.vue`（只做编排），复用 `PageHeader` / `SectionHeading` / `RevealOnScroll` / `ChapterNav`；较大的内容拆成 `components/<Prefix>*.vue`，数据放 `app/data/<domain>/`。
+3. 章节会自动进入顶部导航、上一章 / 下一章与页脚（`useSiteNav()` 读取 i18n 后的 label / en）。
 
 ---
 
 ## 设计系统
 
-- **底色**：obsidian `#05060b` / ink `#080a11` / panel `#0c0f19`
-- **主色**：ion `#7c5cff` × aqua `#22d3ee`，领域层用 lime `#d4ff6b` 强调
-- **字体**：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（代码），中文回退 PingFang / 微软雅黑
-- **质感**：极光、网格渐隐、玻璃面板、发丝分割线、超大号章节序号
-- **代码高亮**：自研 tokenizer（`app/utils/highlight.ts`），避免 Shiki 的运行时与 hydration 成本
+- **组件**：Nuxt UI 4（`UApp` / `UButton` / `UBadge` / `UCard` / `UTabs` / `USelect` / `USlideover` / `UTooltip` / `UAlert` / `UIcon` / `UToggleGroup` / `UTree` / `UMarquee`），主题与 `:ui` 覆盖统一在 Nuxt 层完成
+- **样式**：Tailwind CSS v4 优先；零 SFC scoped CSS；`main.css` 约 140 行，只剩主题 token / 5 个自绘 keyframes / base / 4 个 `@utility`（`shell`、`section-pad`、`kicker`、`link-underline`）；marquee 用 `UMarquee`，旋转、ping、pulse 直接用 Tailwind 内置动画
+- **底色**：obsidian `#05060b` / ink `#080a11` / panel `#0c0f19`；映射到 Nuxt UI 的 `--ui-bg*` 与 `--ui-border*`
+- **主色**：ion `#7c5cff` × aqua `#22d3ee`，领域层用 lime `#d4ff6b` 强调；映射到 Nuxt UI 的 `primary` / `secondary` / `success`
+- **字体**：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（代码），中文回退 PingFang / 微软雅黑；字体通过 `@fontsource-variable` 自托管，`@nuxt/fonts` 关闭
+- **质感**：极光、网格渐隐、玻璃面板、发丝分割线、超大号章节序号；`UCard` 已内置玻璃面板样式
+- **文件蓝图**：`ArchitectureStructure.vue` 用 `NuxtImg` 加载 1200×520 的矢量蓝图（IPX 输出），`UTree` 目录树与右侧详情完全由 Tailwind 工具类驱动
+- **代码高亮**：自研 tokenizer（`app/utils/highlight.ts`），token → Tailwind 语法色映射在 `CodeBlock.vue`；避免 Shiki 的运行时与 hydration 成本
 
 ---
 

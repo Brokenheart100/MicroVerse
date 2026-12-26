@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { Check, Play, RotateCcw, X } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { sagaSteps } from '~/data/distributed'
 
 type Phase = 'idle' | 'forward' | 'compensate' | 'done' | 'failed'
 type FailureMode = 'none' | 'payment' | 'shipping'
 type StepStatus = 'pending' | 'active' | 'done' | 'failed' | 'compensated' | 'skipped'
+
+const failureModes: { value: FailureMode; label: string }[] = [
+  { value: 'none', label: '正常下单' },
+  { value: 'payment', label: '支付拒绝' },
+  { value: 'shipping', label: '配送超时' },
+]
 
 const phase = ref<Phase>('idle')
 const failureMode = ref<FailureMode>('none')
@@ -79,9 +84,11 @@ function run() {
   scheduleForward(0)
 }
 
-function chooseFailure(mode: FailureMode) {
+function chooseFailure(value: unknown) {
   if (phase.value === 'forward' || phase.value === 'compensate') return
-  failureMode.value = mode
+  // A single toggle group emits undefined when the pressed pill is clicked again;
+  // keep that mode selected and just reset the player.
+  if (value === 'none' || value === 'payment' || value === 'shipping') failureMode.value = value
   reset()
 }
 
@@ -130,7 +137,7 @@ onBeforeUnmount(clearTimers)
 </script>
 
 <template>
-  <div class="panel relative overflow-hidden">
+  <UCard class="relative" :ui="{ body: 'p-0 sm:p-0' }">
     <header class="flex flex-wrap items-center justify-between gap-4 border-b border-line/70 px-5 py-5 sm:px-6">
       <div>
         <p class="font-mono text-[10px] uppercase tracking-[0.26em] text-faint">saga · order placement</p>
@@ -144,31 +151,31 @@ onBeforeUnmount(clearTimers)
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center rounded-full border border-line bg-ink/60 p-1">
-          <button
-            v-for="mode in [
-              { id: 'none', label: '正常下单' },
-              { id: 'payment', label: '支付拒绝' },
-              { id: 'shipping', label: '配送超时' },
-            ]"
-            :key="mode.id"
-            type="button"
-            class="rounded-full px-3 py-1.5 text-[11px] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            :class="failureMode === mode.id ? 'bg-white/10 text-white' : 'text-faint hover:text-mist'"
-            :disabled="isActive"
-            @click="chooseFailure(mode.id as FailureMode)"
-          >
-            {{ mode.label }}
-          </button>
-        </div>
-        <button
+        <UToggleGroup
+          :model-value="failureMode"
+          :items="failureModes"
+          :disabled="isActive"
+          color="neutral"
+          variant="ghost"
+          active-color="neutral"
+          active-variant="ghost"
+          aria-label="Saga 故障模式"
+          class="flex items-center gap-0 rounded-full border border-line bg-ink/60 p-1"
+          :ui="{
+            item: 'px-3 py-1.5 text-[11px] font-normal leading-[16.5px] text-faint transition-colors hover:bg-transparent hover:text-mist active:bg-transparent aria-pressed:bg-white/10! aria-pressed:text-white aria-pressed:hover:bg-white/10! aria-pressed:hover:text-white aria-pressed:active:bg-white/10! disabled:opacity-50',
+          }"
+          @update:model-value="chooseFailure"
+        />
+        <UButton
           type="button"
-          class="inline-flex items-center gap-2 rounded-full bg-ion px-4 py-2 text-xs font-semibold text-white transition hover:bg-ion-soft"
+          color="primary"
+          variant="solid"
+          :leading-icon="phase === 'idle' ? 'i-lucide-play' : 'i-lucide-rotate-ccw'"
+          :label="phase === 'idle' ? '执行' : '重放'"
+          class="gap-2 bg-ion px-4 py-2 text-xs font-semibold text-white hover:bg-ion-soft"
+          :ui="{ leadingIcon: 'size-3.5' }"
           @click="run"
-        >
-          <component :is="phase === 'idle' ? Play : RotateCcw" class="size-3.5" />
-          {{ phase === 'idle' ? '执行' : '重放' }}
-        </button>
+        />
       </div>
     </header>
 
@@ -195,9 +202,9 @@ onBeforeUnmount(clearTimers)
               'border-line text-faint': statusOf(index) === 'pending' || statusOf(index) === 'skipped',
             }"
           >
-            <Check v-if="statusOf(index) === 'done'" class="size-3.5" />
-            <X v-else-if="statusOf(index) === 'failed'" class="size-3.5" />
-            <RotateCcw v-else-if="statusOf(index) === 'compensated'" class="size-3" />
+            <UIcon v-if="statusOf(index) === 'done'" name="i-lucide-check" class="size-3.5" />
+            <UIcon v-else-if="statusOf(index) === 'failed'" name="i-lucide-x" class="size-3.5" />
+            <UIcon v-else-if="statusOf(index) === 'compensated'" name="i-lucide-rotate-ccw" class="size-3" />
             <template v-else>{{ index + 1 }}</template>
           </span>
           <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-faint sm:text-center">
@@ -208,31 +215,40 @@ onBeforeUnmount(clearTimers)
         <div class="min-w-0 border-l border-line/60 pl-4 sm:border-0 sm:pl-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-mono text-[12px]" :style="{ color: step.color }">{{ step.action }}</span>
-            <span
+            <UBadge
               v-if="statusOf(index) === 'active'"
-              class="rounded-full border border-ion/40 bg-ion/10 px-2 py-0.5 font-mono text-[9px] text-ion-soft"
+              color="primary"
+              variant="subtle"
+              size="xs"
+              class="border border-ion/40 bg-ion/10 px-2 py-0.5 font-mono text-[9px] font-normal leading-[13.5px] text-ion-soft ring-0"
             >
               执行中
-            </span>
-            <span
+            </UBadge>
+            <UBadge
               v-else-if="statusOf(index) === 'failed'"
-              class="rounded-full border border-rose/40 bg-rose/10 px-2 py-0.5 font-mono text-[9px] text-rose"
+              color="error"
+              variant="subtle"
+              size="xs"
+              class="border border-rose/40 bg-rose/10 px-2 py-0.5 font-mono text-[9px] font-normal leading-[13.5px] text-rose ring-0"
             >
               失败
-            </span>
-            <span
+            </UBadge>
+            <UBadge
               v-else-if="statusOf(index) === 'compensated'"
-              class="rounded-full border border-amber/40 bg-amber/10 px-2 py-0.5 font-mono text-[9px] text-amber"
+              color="warning"
+              variant="subtle"
+              size="xs"
+              class="border border-amber/40 bg-amber/10 px-2 py-0.5 font-mono text-[9px] font-normal leading-[13.5px] text-amber ring-0"
             >
               已补偿
-            </span>
+            </UBadge>
           </div>
           <p class="mt-1 text-[12px] leading-relaxed text-mist">{{ step.forward }}</p>
         </div>
 
         <div class="min-w-0 border-t border-dashed border-line/60 pt-2.5 sm:border-0 sm:border-l sm:pl-4 sm:pt-0">
           <div class="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-faint">
-            <RotateCcw class="size-3" />
+            <UIcon name="i-lucide-rotate-ccw" class="size-3" />
             compensation
           </div>
           <p
@@ -250,5 +266,5 @@ onBeforeUnmount(clearTimers)
       <span class="hidden sm:inline">saga_id = 8f2c-4d1a · persisted in ordering.saga_state</span>
       <span class="text-faint/70">at-least-once + idempotent compensation</span>
     </footer>
-  </div>
+  </UCard>
 </template>

@@ -64,7 +64,7 @@ const typeLabel = { core: 'CORE', supporting: 'SUPPORTING', generic: 'GENERIC' }
             stroke-width="1"
             :stroke-dasharray="edge.dashed ? '4 7' : undefined"
             marker-end="url(#ctx-arrow)"
-            :class="edge.dashed ? 'edge-dash' : undefined"
+            :class="edge.dashed ? 'animate-edge-dash motion-reduce:animate-none' : undefined"
           />
           <text
             :x="edge.labelX"
@@ -124,21 +124,3 @@ const typeLabel = { core: 'CORE', supporting: 'SUPPORTING', generic: 'GENERIC' }
     </div>
   </div>
 </template>
-
-<style scoped>
-.edge-dash {
-  animation: edge-dash 2.4s linear infinite;
-}
-
-@keyframes edge-dash {
-  to {
-    stroke-dashoffset: -22;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .edge-dash {
-    animation: none;
-  }
-}
-</style>

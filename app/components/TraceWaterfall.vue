@@ -19,15 +19,27 @@ const domains = computed(() => traceSpans.filter((span) => span.id === 'domain' 
 </script>
 
 <template>
-  <div class="panel overflow-hidden">
+  <UCard :ui="{ body: 'p-0 sm:p-0' }">
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 px-5 py-4 sm:px-6">
       <div>
         <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">distributed trace</p>
         <p class="mt-1 font-mono text-[12px] text-mist">trace_id 4d1a8f2c · POST /api/orders</p>
       </div>
-      <div class="flex items-center gap-2 font-mono text-[10px] text-faint">
-        <span class="rounded border border-line px-2 py-1">W3C traceparent</span>
-        <span class="rounded border border-line px-2 py-1">{{ traceTotal }} ms</span>
+      <div class="flex items-center gap-2">
+        <UBadge
+          color="neutral"
+          variant="subtle"
+          class="rounded border border-line bg-transparent px-2 py-1 font-mono text-[10px] font-normal leading-[15px] normal-case tracking-normal text-faint ring-0"
+        >
+          W3C traceparent
+        </UBadge>
+        <UBadge
+          color="neutral"
+          variant="subtle"
+          class="rounded border border-line bg-transparent px-2 py-1 font-mono text-[10px] font-normal leading-[15px] normal-case tracking-normal text-faint ring-0"
+        >
+          {{ traceTotal }} ms
+        </UBadge>
       </div>
     </header>
 
@@ -99,5 +111,5 @@ const domains = computed(() => traceSpans.filter((span) => span.id === 'domain' 
         </p>
       </div>
     </div>
-  </div>
+  </UCard>
 </template>

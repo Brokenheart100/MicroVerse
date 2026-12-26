@@ -70,7 +70,7 @@ const arrows = [45, 135, 225, 315].map((deg) => {
         stroke="rgba(255,255,255,0.13)"
         stroke-width="1"
         stroke-dasharray="2 12"
-        class="orbit"
+        class="animate-spin [animation-duration:90s] [transform-origin:260px_260px] motion-reduce:animate-none"
       />
       <circle cx="260" cy="260" r="250" fill="url(#core-glow)" opacity="0.5" />
 
@@ -156,7 +156,7 @@ const arrows = [45, 135, 225, 315].map((deg) => {
           stroke-width="1"
           stroke-dasharray="3 5"
           marker-end="url(#arrow-head)"
-          class="dash-flow"
+          class="animate-dash-flow motion-reduce:animate-none"
         />
       </g>
 
@@ -169,47 +169,22 @@ const arrows = [45, 135, 225, 315].map((deg) => {
 
     <!-- click affordance labels -->
     <div class="mt-1 flex flex-wrap items-center justify-center gap-2">
-      <button
+      <UButton
         v-for="layer in layers"
         :key="layer.id"
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] transition-all duration-300"
-        :class="isActive(layer.id) ? 'border-white/25 bg-white/[0.06] text-white' : 'border-white/[0.07] text-white/35 hover:border-white/20 hover:text-white/70'"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[9.5px] font-normal leading-normal uppercase tracking-[0.1em] transition-all duration-300"
+        :class="isActive(layer.id)
+          ? 'border-white/25 bg-white/[0.06] text-white hover:bg-white/[0.06] hover:text-white'
+          : 'border-white/[0.07] bg-transparent text-white/35 hover:border-white/20 hover:bg-transparent hover:text-white/70'"
         @click="select(layer.id)"
       >
         <span class="h-1 w-1 rounded-full" :style="{ background: layer.color, opacity: isActive(layer.id) ? 1 : 0.4 }" />
         {{ layer.en }}
-      </button>
+      </UButton>
     </div>
   </div>
 </template>
-
-<style scoped>
-.orbit {
-  transform-origin: 260px 260px;
-  animation: spin 90s linear infinite;
-}
-
-.dash-flow {
-  animation: dash 3.2s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes dash {
-  to {
-    stroke-dashoffset: -32;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit,
-  .dash-flow {
-    animation: none;
-  }
-}
-</style>

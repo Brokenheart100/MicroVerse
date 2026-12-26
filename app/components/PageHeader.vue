@@ -19,7 +19,7 @@ withDefaults(
         <div>
           <div class="flex items-center gap-3">
             <span class="relative flex h-1.5 w-1.5">
-              <span class="absolute inline-flex h-full w-full rounded-full bg-aqua opacity-75" style="animation: ping-ring 2.4s ease-out infinite" />
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-aqua opacity-75 motion-reduce:animate-none" />
               <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-aqua" />
             </span>
             <span class="kicker">{{ kicker }}</span>
@@ -35,7 +35,7 @@ withDefaults(
           </p>
 
           <div v-if="meta.length" class="mt-7 flex flex-wrap gap-2">
-            <span v-for="m in meta" :key="m" class="chip">{{ m }}</span>
+            <UBadge v-for="m in meta" :key="m">{{ m }}</UBadge>
           </div>
         </div>
 
