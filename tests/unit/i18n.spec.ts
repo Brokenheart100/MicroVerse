@@ -13,7 +13,7 @@ describe('i18n locale coverage', () => {
       expect(entry.label, 'missing nav.' + item.key + '.label').toBeTruthy()
       expect(entry.en, 'missing nav.' + item.key + '.en').toBeTruthy()
       expect(item.to).toMatch(/^\/[a-z]+$/)
-      expect(item.index).toMatch(/^0[1-6]$/)
+      expect(item.index).toMatch(/^0[1-7]$/)
     }
   })
 

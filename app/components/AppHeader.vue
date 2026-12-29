@@ -37,12 +37,12 @@ watch(
       >
         <AppLogo size="sm" />
 
-        <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex" :aria-label="t('chrome.mainNav')">
+        <nav class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 whitespace-nowrap lg:flex" :aria-label="t('chrome.mainNav')">
           <NuxtLink
             v-for="item in nav"
             :key="item.to"
             :to="item.to"
-            class="group relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300"
+            class="group relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-300"
             :class="isActive(item.to) ? 'text-white' : 'text-mist hover:text-white'"
           >
             <Motion

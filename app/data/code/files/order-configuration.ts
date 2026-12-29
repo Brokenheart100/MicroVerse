@@ -20,6 +20,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Ignore(order => order.DomainEvents);
 
         builder.Property(order => order.Id)
+            .HasColumnName("id")
             .HasConversion(
                 id => id.Value,
                 value => new OrderId(value))
@@ -32,6 +33,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .HasColumnName("customer_id");
 
         builder.Property(order => order.Status)
+            .HasColumnName("status")
             .HasConversion<string>()
             .HasMaxLength(32)
             .IsRequired();

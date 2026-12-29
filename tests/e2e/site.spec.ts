@@ -28,7 +28,7 @@ describe('NEXUS showcase (Chrome)', async () => {
     setupTimeout: 300000,
   })
 
-  it('serves all seven routes with unique titles in dark mode', async () => {
+  it('serves all eight routes with unique titles in dark mode', async () => {
     const page = await open('/')
     const routes: [string, string][] = [
       ['/', '.NET 微服务架构图鉴 · NEXUS'],
@@ -38,6 +38,7 @@ describe('NEXUS showcase (Chrome)', async () => {
       ['/distributed', '分布式 · 边界、消息与失败 · NEXUS'],
       ['/stack', '技术栈 · 选型即约束 · NEXUS'],
       ['/code', '代码 · 从聚合根到端点 · NEXUS'],
+      ['/testing', '测试 · 先写失败，再写正确 · NEXUS'],
     ]
 
     for (const [path, title] of routes) {
@@ -98,6 +99,73 @@ describe('NEXUS showcase (Chrome)', async () => {
     await expect
       .poll(async () => ((await page.locator('main').innerText()).match(/\d+ ITEMS/) || [null])[0])
       .toBe('4 ITEMS')
+  })
+
+
+  it('runs the testing workflow, blocks a dependency regression, and switches canonical test samples', async () => {
+    const page = await open('/testing')
+    await page.locator('[data-stage="domain"]').first().scrollIntoViewIfNeeded()
+
+    // 1) Clean change: all five gates pass, merge is allowed.
+    await page.getByRole('button', { name: '运行流水线', exact: true }).click()
+    await expect
+      .poll(async () => (await page.locator('main').innerText()).includes('全部门禁通过，可以合并'), { timeout: 10000 })
+      .toBe(true)
+    expect(await page.locator('[data-stage="gate"]').getAttribute('data-status')).toBe('passed')
+    expect(await page.locator('[data-stage="domain"]').getAttribute('data-status')).toBe('passed')
+    expect(await page.locator('[role=log]').innerText()).toContain('✓ all required checks passed — merge allowed')
+
+    // 2) Dependency boundary regression: behaviour gates pass, architecture gate blocks the merge.
+    const boundary = page.getByRole('button', { name: '依赖越界', exact: true })
+    await boundary.click()
+    await expect.poll(async () => page.locator('[data-stage="domain"]').getAttribute('data-status')).toBe('pending')
+    await page.getByRole('button', { name: '运行流水线', exact: true }).click()
+    await expect
+      .poll(async () => page.locator('[data-stage="architecture"]').getAttribute('data-status'), { timeout: 10000 })
+      .toBe('failed')
+    expect(await page.locator('[data-stage="domain"]').getAttribute('data-status')).toBe('passed')
+    expect(await page.locator('[data-stage="application"]').getAttribute('data-status')).toBe('passed')
+    expect(await page.locator('[data-stage="integration"]').getAttribute('data-status')).toBe('skipped')
+    expect(await page.locator('[data-stage="gate"]').getAttribute('data-status')).toBe('skipped')
+    const log = await page.locator('[role=log]').innerText()
+    expect(log).toContain('DependencyTests.Domain_must_not_reference_any_technology')
+    expect(log).toContain('actual: Microsoft.EntityFrameworkCore')
+    expect(log).toContain('pipeline blocked — merge denied')
+    await expect
+      .poll(async () => (await page.locator('main').innerText()).includes('流水线已阻断，禁止合并'))
+      .toBe(true)
+
+    // 3) Clicking the pressed pill again keeps the scenario and only resets the run.
+    await boundary.click()
+    expect(await boundary.getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(async () => page.locator('[data-stage="architecture"]').getAttribute('data-status')).toBe('pending')
+    await expect.poll(async () => (await page.locator('main').innerText()).includes('等待运行')).toBe(true)
+    expect(await page.getByRole('button', { name: '运行流水线', exact: true }).isEnabled()).toBe(true)
+
+    // 4) Canonical test samples switch in the UTabs browser.
+    const before = await page.locator('[data-code-window]').first().innerText()
+    expect(before).toContain('Cancel_after_shipped_is_rejected')
+    const applicationTab = page.getByRole('tab', { name: '应用用例', exact: true })
+    await applicationTab.scrollIntoViewIfNeeded()
+    await applicationTab.click()
+    await expect
+      .poll(async () => (await page.locator('[data-code-window]').allInnerTexts()).some((text) => text.includes('Handle_unpublished_product_returns_product_unavailable')))
+      .toBe(true)
+    expect(await applicationTab.getAttribute('aria-selected')).toBe('true')
+    const integrationTab = page.getByRole('tab', { name: '集成测试', exact: true })
+    await integrationTab.click()
+    await expect
+      .poll(async () => (await page.locator('[data-code-window]').allInnerTexts()).some((text) => text.includes('Post_persists_order_and_outbox_message') && text.includes('WebApplicationFactory<Program>')))
+      .toBe(true)
+    expect(await integrationTab.getAttribute('aria-selected')).toBe('true')
+
+    // 5) The chapter stays usable at 390px.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(url('/testing'), { waitUntil: 'domcontentloaded' })
+    await page.waitForLoadState('networkidle').catch(() => {})
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    // Guard against wide grids/terminal content being silently clipped by body overflow.
+    await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(390)
   })
 
   it('stays usable at 390px: no horizontal overflow, mobile slideover and code USelect', async () => {

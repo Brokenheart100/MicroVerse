@@ -11,6 +11,6 @@ export const versions: VersionRow[] = [
   { component: '弹性', package: 'Microsoft.Extensions.Http.Resilience', version: '9.x', channel: 'GA', note: '标准管道：超时、重试、熔断、舱壁' },
   { component: '遥测', package: 'OpenTelemetry.Extensions.Hosting', version: '1.9', channel: 'GA', note: 'OTLP exporter + Aspire dashboard' },
   { component: '测试', package: 'xunit.v3', version: '3.x', channel: 'GA', note: '并行集合与理论数据' },
-  { component: '集成测试', package: 'Testcontainers.PostgreSql', version: '4.x', channel: 'GA', note: '每个测试程序集一个容器，事务回滚隔离' },
+  { component: '集成测试', package: 'Testcontainers.PostgreSql', version: '4.x', channel: 'GA', note: '每个测试程序集共享一组容器，用例用唯一幂等键隔离' },
   { component: '编排', package: 'Aspire.Hosting.AppHost', version: '13.x', channel: 'GA', note: '资源图 + 服务发现 + 健康检查' },
 ]

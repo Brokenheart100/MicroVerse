@@ -34,7 +34,10 @@ app.UseAuthorization();
 app.MapOrderEndpoints();
 app.MapDefaultEndpoints();
 
-app.Run();`
+app.Run();
+
+// WebApplicationFactory<Program> 需要可见的入口类型。
+public partial class Program { }`
 
 // 端口与适配器直接拼装规范源码，避免架构章再维护第二份 IOrderRepository / EfOrderRepository。
 export const portSample = [

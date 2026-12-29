@@ -15,7 +15,10 @@ import { outboxDispatcherSourceFile } from './outbox-dispatcher'
 import { ordersEndpointsSourceFile, placeOrderEndpointExcerpt } from './orders-endpoints'
 import { programSourceFile } from './program'
 import { orderTestsSourceFile } from './order-tests'
+import { placeOrderHandlerTestsSourceFile } from './place-order-handler-tests'
 import { dependencyTestsSourceFile } from './dependency-tests'
+import { postgresFixtureSourceFile } from './postgres-fixture'
+import { placeOrderEndpointTestsSourceFile } from './place-order-endpoint-tests'
 
 export {
   orderSourceFile,
@@ -34,7 +37,10 @@ export {
   ordersEndpointsSourceFile,
   programSourceFile,
   orderTestsSourceFile,
+  placeOrderHandlerTestsSourceFile,
   dependencyTestsSourceFile,
+  postgresFixtureSourceFile,
+  placeOrderEndpointTestsSourceFile,
   orderConfirmSnippet,
   placeOrderEndpointExcerpt,
 }
@@ -56,5 +62,8 @@ export const sourceFiles: SourceFile[] = [
   ordersEndpointsSourceFile,
   programSourceFile,
   orderTestsSourceFile,
+  placeOrderHandlerTestsSourceFile,
   dependencyTestsSourceFile,
+  postgresFixtureSourceFile,
+  placeOrderEndpointTestsSourceFile,
 ]

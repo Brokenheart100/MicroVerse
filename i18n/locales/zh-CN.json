@@ -23,6 +23,10 @@
     "code": {
       "label": "代码",
       "en": "Code"
+    },
+    "testing": {
+      "label": "测试",
+      "en": "Testing"
     }
   },
   "chrome": {

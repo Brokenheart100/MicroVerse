@@ -97,7 +97,7 @@ export const architectureStructure: StructureNode[] = [
   { id: 'ord-di', name: 'DependencyInjection.cs', depth: 4, kind: 'file', layer: 'infrastructure', note: 'AddOrderingInfrastructure：绑定端口与适配器', role: '组合辅助：把 IOrderRepository → EfOrderRepository、IPaymentGateway → StripeGateway 等绑定集中注册。' },
   // ── Ordering · Api + Contracts ──
   { id: 'ord-api', name: 'Nexus.Ordering.Api/', depth: 3, kind: 'project', layer: 'presentation', note: 'Minimal API、组合根、OpenAPI', role: '协议层 + 组合根：端点只做鉴权、绑定、调用用例、映射 HTTP；Program.cs 是唯一同时看见抽象与实现的地方。', rules: ['端点不直接使用 DbContext', '不承载业务规则', '不订阅集成事件'] },
-  { id: 'ord-program', name: 'Program.cs', depth: 4, kind: 'file', layer: 'presentation', note: '组合根：唯一同时看见抽象与实现的地方', role: '组合根：注册 Application / Infrastructure、配置 Wolverine 中间件、认证与端点映射。', rules: ['先 AddOrderingApplication，再 AddOrderingInfrastructure', 'UseWolverine 只织入可观测性 → 校验 → 事务', '所有实现绑定集中在这里'] },
+  { id: 'ord-program', name: 'Program.cs', depth: 4, kind: 'file', layer: 'presentation', note: '组合根：唯一同时看见抽象与实现的地方', role: '组合根：注册 Application / Infrastructure、配置 Wolverine 中间件、认证与端点映射；末尾保留 public partial class Program，供集成测试的 WebApplicationFactory<Program> 访问入口。', rules: ['先 AddOrderingApplication，再 AddOrderingInfrastructure', 'UseWolverine 只织入可观测性 → 校验 → 事务', '所有实现绑定集中在这里', '保留 public partial class Program { }，不要改成 internal'] },
   { id: 'ord-endpoints', name: 'Endpoints/OrdersEndpoints.cs', depth: 4, kind: 'file', layer: 'presentation', note: 'POST /orders · GET /orders/{id}', role: 'Minimal API 端点：把 HTTP 请求翻译成 PlaceOrderCommand / GetOrderQuery；按 PlaceOrderStatus 映射 201 / 409 / 400，查询空结果映射 404。' },
   { id: 'ord-api-contracts', name: 'Contracts/PlaceOrderRequest.cs', depth: 4, kind: 'file', layer: 'presentation', role: 'HTTP 请求 DTO：与领域模型分离。端点负责绑定并转换为命令。' },
   { id: 'ord-result-ext', name: 'Extensions/ResultExtensions.cs', depth: 4, kind: 'file', layer: 'presentation', role: 'Result → HTTP 的翻译器：成功返回 201 + Location，失败映射为 RFC 9457 ProblemDetails。' },
@@ -107,13 +107,13 @@ export const architectureStructure: StructureNode[] = [
   // ── tests / aspire / deploy / workflows ──
   { id: 'tests', name: 'tests/', depth: 0, kind: 'dir', layer: 'tests', note: '4 个测试项目：纯内存 → 集成 → 架构门禁', role: '测试按反馈速度分层：Domain 纯内存毫秒级，Application 用 fake 端口，Integration 用 Testcontainers，Architecture 把依赖规则变成 CI 红灯。' },
   { id: 'tests-domain', name: 'Nexus.Ordering.Domain.Tests/', depth: 1, kind: 'test', layer: 'tests', note: '纯内存，毫秒级，覆盖全部不变式', role: '最快的一层：直接实例化 Order / Money，不启动数据库或容器。' },
-  { id: 'tests-domain-order', name: 'Orders/OrderTests.cs', depth: 2, kind: 'file', layer: 'tests', role: '聚合不变式测试：空订单不能确认、非法状态迁移被拒绝、确认后登记 OrderConfirmed。' },
+  { id: 'tests-domain-order', name: 'Orders/OrderTests.cs', depth: 2, kind: 'file', layer: 'tests', role: '聚合不变式与状态机测试：Place 空行拒绝、金额与领域事件、改数量、确认、取消分支与发货后不可取消。' },
   { id: 'tests-domain-money', name: 'Orders/MoneyTests.cs', depth: 2, kind: 'file', layer: 'tests', role: '值对象测试：币种不匹配不能相加、金额精度与四舍五入规则。' },
-  { id: 'tests-app', name: 'Nexus.Ordering.Application.Tests/', depth: 1, kind: 'test', layer: 'tests', note: 'Handler + 中间件，端口用 fake', role: '用例测试：用 fake 端口替换仓储、支付与库存，验证编排与事务边界。' },
-  { id: 'tests-app-handler', name: 'Orders/PlaceOrderHandlerTests.cs', depth: 2, kind: 'file', layer: 'tests', role: 'PlaceOrderHandler 测试：合法输入创建订单、校验失败不进入事务、领域失败返回 Result 而非抛异常。' },
+  { id: 'tests-app', name: 'Nexus.Ordering.Application.Tests/', depth: 1, kind: 'test', layer: 'tests', note: 'Handler，端口用 fake', role: '用例测试：用 fake 端口替换仓储、商品目录与幂等存储，验证编排、短路、结果映射与幂等重放。' },
+  { id: 'tests-app-handler', name: 'Orders/PlaceOrderHandlerTests.cs', depth: 2, kind: 'file', layer: 'tests', role: 'PlaceOrderHandler 测试：合法输入创建订单、未上架商品短路为 ProductUnavailable、空行兜底为领域错误、幂等键重放不重复下单。' },
   { id: 'tests-app-fakes', name: 'Fakes/FakeOrderReadStore.cs', depth: 2, kind: 'file', layer: 'tests', role: '读模型 fake：让 Application 测试不依赖 Dapper 或数据库。' },
   { id: 'tests-integration', name: 'Nexus.Ordering.IntegrationTests/', depth: 1, kind: 'test', layer: 'tests', note: 'Testcontainers：真实 PostgreSQL + RabbitMQ', role: '端到端验证端点、EF Core、Outbox 与消息投递；验证事务失败时不会部分提交。' },
-  { id: 'tests-int-endpoint', name: 'Orders/PlaceOrderEndpointTests.cs', depth: 2, kind: 'file', layer: 'tests', role: 'POST /orders 的集成测试：真实 Postgres + RabbitMQ，断言 HTTP 契约与 Outbox 行。' },
+  { id: 'tests-int-endpoint', name: 'Orders/PlaceOrderEndpointTests.cs', depth: 2, kind: 'file', layer: 'tests', role: 'POST /orders 的集成测试：真实 PostgreSQL + RabbitMQ，验证 201 落单、Outbox 同事务 +1、未上架商品 409 不落库。' },
   { id: 'tests-int-fixture', name: 'Fixtures/PostgresFixture.cs', depth: 2, kind: 'file', layer: 'tests', role: 'Testcontainers 夹具：启动 Postgres / RabbitMQ 容器并注入连接串。' },
   { id: 'tests-arch', name: 'Nexus.Architecture.Tests/', depth: 1, kind: 'test', layer: 'tests', note: 'NetArchTest：把依赖规则变成 CI 门禁', role: '架构测试：用 NetArchTest 断言依赖方向与命名约定；规则被违反时构建直接失败。' },
   { id: 'tests-arch-deps', name: 'DependencyTests.cs', depth: 2, kind: 'file', layer: 'tests', note: 'Domain 不依赖任何基础设施', role: '依赖规则断言：Domain 不引用 EF Core / ASP.NET Core / Wolverine / MassTransit；Application 不引用 Infrastructure。' },
@@ -133,7 +133,7 @@ export const architectureStructure: StructureNode[] = [
   { id: 'deploy-bicep-main', name: 'main.bicep', depth: 2, kind: 'file', layer: 'platform', role: '主入口：组合模块并输出托管身份与连接信息。' },
   { id: 'deploy-bicep-mod', name: 'modules/container-app.bicep', depth: 2, kind: 'file', layer: 'platform', role: '可复用模块：声明 Container App 的镜像、扩缩容与健康探针。' },
   { id: 'workflows', name: '.github/workflows/', depth: 0, kind: 'dir', layer: 'platform', note: 'CI：build → test → architecture tests', role: 'CI/CD 流水线：每次 push 运行 build、单元测试、集成测试与架构测试；主干通过后构建镜像并部署。' },
-  { id: 'workflows-ci', name: 'ci.yml', depth: 1, kind: 'file', layer: 'platform', note: 'dotnet restore → build → test', role: 'CI：恢复、编译、运行四类测试；架构测试失败直接阻断合并。' },
+  { id: 'workflows-ci', name: 'ci.yml', depth: 1, kind: 'file', layer: 'platform', note: 'format → build → fast lane → integration', role: 'CI：恢复、格式校验、零警告构建，再以 fast-lane 与 integration 两条车道运行四类测试；架构测试或集成测试失败直接阻断合并。' },
   { id: 'workflows-deploy', name: 'deploy.yml', depth: 1, kind: 'file', layer: 'platform', note: '镜像推送 + 迁移 Job + 部署', role: '部署：构建镜像并推送、运行 EF Core 迁移 Job、更新 Container Apps / K8s。' },
 ]
 

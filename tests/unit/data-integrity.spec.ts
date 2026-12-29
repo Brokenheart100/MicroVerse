@@ -14,7 +14,8 @@ describe('content invariants', () => {
     expect(contextPreview).toHaveLength(7)
     expect(layers).toHaveLength(4)
     expect(dependencyRules).toHaveLength(4)
-    expect(sourceFiles).toHaveLength(17)
+    expect(sourceFiles).toHaveLength(20)
+    expect(sourceFiles.filter((file) => file.layer === 'tests')).toHaveLength(5)
     expect(codeLayers).toHaveLength(5)
     expect(stackItems).toHaveLength(30)
     expect(categories).toHaveLength(8)
@@ -24,7 +25,7 @@ describe('content invariants', () => {
     expect(traceSpans).toHaveLength(8)
     expect(pillars).toHaveLength(4)
     expect(requestSteps).toHaveLength(7)
-    expect(heroStats.map((stat) => stat.value)).toEqual(expect.arrayContaining(['07', '04', '17']))
+    expect(heroStats.map((stat) => stat.value)).toEqual(expect.arrayContaining(['07', '04', '20']))
   })
 
   it('keeps source files unique and reading-path ids resolvable', () => {

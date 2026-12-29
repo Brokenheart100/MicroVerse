@@ -56,21 +56,22 @@ app/
 ├─ app.config.ts           # Nuxt UI 运行时主题：语义色映射、Button / Badge / Card 全局样式
 ├─ layouts/default.vue     # 背景、光标光晕、滚动进度、Header、Footer、skip-link
 ├─ error.vue               # 独立 404 / 500 页面（不在 layout 内，同样用 UApp 包裹）
-├─ pages/                  # 7 个薄页面（只做编排，< ~90 行）
+├─ pages/                  # 8 个薄页面（只做编排，< ~90 行）
 ├─ components/             # 共享壳层（App*/PageHeader/SectionHeading/ChapterNav/CodeBlock）+ 各页面 section 组件
-│  ├─ Home*.vue / Architecture*.vue / Ddd*.vue / Cqrs*.vue / Distributed*.vue / Stack*.vue / Code*.vue
-│  └─ LayerRings / ContextMap / OrderLifecycle / HeroLayers / PipelinePlayer / SagaPlayer / ServiceTopology / TraceWaterfall
+│  ├─ Home*.vue / Architecture*.vue / Ddd*.vue / Cqrs*.vue / Distributed*.vue / Stack*.vue / Code*.vue / Testing*.vue
+│  └─ LayerRings / ContextMap / OrderLifecycle / HeroLayers / PipelinePlayer / SagaPlayer / TestingWorkflow / ServiceTopology / TraceWaterfall
 ├─ composables/useSiteNav.ts # i18n 化的章节导航
 ├─ data/                   # 内容即数据；长数据按领域拆到 data/<domain>/ + 同名 barrel .ts
 │  ├─ layerColors.ts        # 各层颜色的唯一来源（architecture / code / blueprint 共用）
 │  ├─ architecture-structure.ts # 详细 Clean Architecture 文件蓝图（91 节点，Ordering 样板）
-│  └─ code/files/*.ts      # 17 个 C# 规范源文件，一文件一模块（章节样例从这里引用/切片）
+│  ├─ testing.ts + testing/ # 测试章节：反馈环 / 四层矩阵 / 五道门场景 / 解剖 / 样例引用 / CI / 反模式
+│  └─ code/files/*.ts      # 20 个 C# 规范源文件（含 5 个测试文件），一文件一模块（章节样例从这里引用/切片）
 ├─ utils/highlight.ts      # C# tokenizer；sampleTabs.ts 共享样例 Tab 配置
 └─ assets/css/main.css     # 仅 Tailwind 主题/基础层：@theme、5 个 keyframes、--ui-*、base、4 个 @utility
 i18n/locales/zh-CN.json    # 共享 chrome 文案（导航/Header/Footer/复制/Toast/404 动作）
 public/favicon.svg
 public/images/clean-architecture-blueprint.svg  # ArchitectureStructure 的 NuxtImg 蓝图
-tests/unit/                # Vitest 单测（node 环境）
+tests/unit/                # Vitest 单测（node 环境；含 testing.spec.ts 守卫测试流程数据）
 tests/e2e/site.spec.ts     # @nuxt/test-utils e2e（Chrome）
 eslint.config.mjs          # withNuxt(.nuxt/eslint.config.mjs)
 vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/test-utils/e2e）
@@ -89,7 +90,8 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 | `/cqrs` | `app/pages/cqrs.vue` | 读写分离、Wolverine 管道播放器、代码样例、一致性、投影 |
 | `/distributed` | `app/pages/distributed.vue` | 服务拓扑、Saga 补偿、Outbox/Inbox、弹性、OTel 瀑布、谬误 |
 | `/stack` | `app/pages/stack.vue` | 30 个选型、版本基线、被拒绝的选择、硬规则 |
-| `/code` | `app/pages/code.vue` | 17 个 C# 文件的浏览器、按层筛选、阅读路径 |
+| `/code` | `app/pages/code.vue` | 20 个 C# 文件的浏览器、按层筛选、阅读路径 |
+| `/testing` | `app/pages/testing.vue` | C# 标准测试流程：反馈环、四层测试、五道门交互播放器、AAA 解剖、5 段测试源码、CI 门禁、反模式 |
 
 新增章节时必须同步：
 
@@ -132,7 +134,7 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 - **`UButton` 默认是胶囊**（全局 `rounded-full`）。内部链接用 `to`（渲染为 `NuxtLink`），不要再用 `NuxtLink` 包 `UButton`；只显示图标时必须带 `aria-label`；图标名用 `i-lucide-*` 并传给 `icon` / `leading-icon` / `trailing-icon`。
 - **`UBadge` 默认是 `neutral` + `subtle` + `sm`**、圆角胶囊、等宽大写字。Tone 用语义色（`primary/secondary/success/info/warning/error`）或自定义类，不要新增手写标签。
 - 代码样例 / 长 Tab 用 `UTabs`：`variant="link"` + `:content="false"`，内容区放 `CodeBlock`；视觉参数用 `:ui` 覆盖，不要改生成文件。
-- **Nuxt UI 已有的控件不要手写**：技术跑马灯用 `UMarquee`（`repeat` / `pause-on-hover` / `overlay`，`--gap` / `--duration` 作为任意属性传入）；筛选 pill 组、Saga 失效模式用 `UToggleGroup`（Reka 提供 roving focus 与 `aria-pressed`；注意单选组再次点击已选项会发出 `undefined`，需要保留当前选中并只做重置）；文件蓝图树用 `UTree`（扁平展开 + 自定义 item 插槽，方向键/选中由 Reka 提供）。不要退回手写 marquee keyframes、手接 `UButton` 单选组或 `role="treeitem"` 按钮列表。
+- **Nuxt UI 已有的控件不要手写**：技术跑马灯用 `UMarquee`（`repeat` / `pause-on-hover` / `overlay`，`--gap` / `--duration` 作为任意属性传入）；筛选 pill 组、Saga 失效模式、测试流程回归场景用 `UToggleGroup`（Reka 提供 roving focus 与 `aria-pressed`；注意单选组再次点击已选项会发出 `undefined`，需要保留当前选中并只做重置）；文件蓝图树用 `UTree`（扁平展开 + 自定义 item 插槽，方向键/选中由 Reka 提供）。不要退回手写 marquee keyframes、手接 `UButton` 单选组或 `role="treeitem"` 按钮列表。
 - 移动端导航用 `USlideover`（`v-model:open`，内容放 `#body` 插槽）；原生 `<select>` 换成 `USelect`；图标按钮提示用 `UTooltip`；告警 / 反模式提示用 `UAlert`。
 - 主题默认值在 `.nuxt/ui/<component>.ts` 查看（`pnpm exec nuxt prepare` 生成，禁止手改）。改 `app.config.ts` 后 dev 会自动重载；若类名未更新，重跑 `pnpm exec nuxt prepare`。
 - 可视化图形本体仍保留自绘 SVG（`LayerRings`、`ContextMap`、`ServiceTopology`、`TraceWaterfall`、`OrderLifecycle`），但其中可点击控件、状态标签尽量用 `UButton` / `UBadge` 包裹。`CodeBlock` 继续使用 `utils/highlight.ts`，不要换 Shiki / highlight.js / Prism。
@@ -145,19 +147,23 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 - **`@nuxtjs/i18n`**：当前唯一 locale 为 `zh-CN`（`strategy: 'no_prefix'`、`detectBrowserLanguage: false`），locale 文件在 `i18n/locales/zh-CN.json`，只承载共享 chrome 文案（导航、Header/Footer、章节导航、复制/Toast、错误页动作）；页面内容语料仍为中文，留在 `app/data/*`。`siteNav` 只保存 `key/to/index`，`label/en` 的唯一来源是 locale 文件（`useSiteNav()` 负责合并）；模板用 `$t('chrome.*')` / `$t('footer.*')`，脚本用 `const { t } = useI18n()`。新增 locale：加 JSON、在 `nuxt.config.ts` 的 `i18n.locales` 注册并验证 Nuxt UI 自带 locale 映射；不要只翻译零散页面。
 - **`@nuxtjs/color-mode`**：显式注册的模块（@nuxt/ui 的 `moduleDependencies` 会复用同一实例）；`colorMode` 固定 `dark`、`classSuffix: ''`、`storageKey: 'nexus-color-mode'`，`html.dark` 常驻。不要添加亮色主题切换器；新颜色只走 `.dark` 下的 `--ui-*` 与 `@theme` token。
 - **`@nuxt/eslint`**：flat config 生成到 `.nuxt/eslint.config.mjs`，根 `eslint.config.mjs` 只做 `withNuxt(...)` 包装并忽略产物目录；规则在根配置或 `nuxt.config.ts` 的 `eslint.config` 调整，不要手改 `.nuxt`。提交前运行 `pnpm lint`。
-- **`@nuxt/test-utils` + Vitest**：`vitest.config.ts` 是普通 `defineConfig`（`environment: 'node'`；不要用 `defineVitestConfig`，它只用于 Nuxt 客户端组件环境，e2e 会告警）；`tests/unit/*.spec.ts` 为 Node 单测（tokenizer、内容数值、文件蓝图/层同步、i18n keys、C# 规范源与禁词一致性、Tailwind 样式守卫：零 SFC `<style>`、main.css ≤160 行、无死动画）；`tests/e2e/site.spec.ts` 使用 `@nuxt/test-utils/e2e` 的 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`。**浏览器测试只用本机 Google Chrome（`channel: 'chrome'`），不要使用 Edge / `msedge`**；e2e 会构建一次应用并覆盖 7 条路由、文件蓝图交互、CQRS Tab、复制 Toast、技术栈筛选、390px 移动端 Slideover + USelect。
+- **`@nuxt/test-utils` + Vitest**：`vitest.config.ts` 是普通 `defineConfig`（`environment: 'node'`；不要用 `defineVitestConfig`，它只用于 Nuxt 客户端组件环境，e2e 会告警）；`tests/unit/*.spec.ts` 为 Node 单测（tokenizer、内容数值、文件蓝图/层同步、i18n keys、C# 规范源与禁词一致性、测试流程数据与规范测试源引用、Tailwind 样式守卫：零 SFC `<style>`、main.css ≤160 行、无死动画）；`tests/e2e/site.spec.ts` 使用 `@nuxt/test-utils/e2e` 的 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`。**浏览器测试只用本机 Google Chrome（`channel: 'chrome'`），不要使用 Edge / `msedge`**；e2e 会构建一次应用并覆盖 8 条路由、文件蓝图交互、CQRS Tab、复制 Toast、技术栈筛选、`/testing` 五道门播放器（正常提交 / 依赖越界）与样例 Tab、390px 移动端 Slideover + USelect。
 - **详细文件结构**：`app/data/architecture-structure.ts`（91 个节点，Ordering 样板）驱动 `ArchitectureStructure.vue` 的 `UTree` 交互树 + 右侧节点详情；该组件位于 `/architecture` 的 `01.4` 小节（Solution 之后、ADR 之前）；`01.3` 的项目总览 `solutionTree` 由同一份蓝图派生（名称/深度/备注同源），不要另维护一份项目清单。树中每个文件路径必须与 `app/data/code/files/*.ts` 的 `path` 一致，并有单测守护；改路径时同步三处：`data/code/files/*`、`data/architecture-structure.ts`、`data/architecture/{layers,solution,samples}.ts`。
 
 ## 拆分约定
 
-- **页面只做编排（约 < 90 行）**：`index.vue` → `Home*`；`architecture.vue` → `Architecture*`；`ddd.vue` → `Ddd*`；`cqrs.vue` → `Cqrs*`；`distributed.vue` → `Distributed*`；`stack.vue` → `Stack*`；`code.vue` → `CodeReadingPath` + `CodeFileBrowser`。页面状态（active tab、选中文件、timer）留在对应 section 组件内。
+- **页面只做编排（约 < 90 行）**：`index.vue` → `Home*`；`architecture.vue` → `Architecture*`；`ddd.vue` → `Ddd*`；`cqrs.vue` → `Cqrs*`；`distributed.vue` → `Distributed*`；`stack.vue` → `Stack*`；`code.vue` → `CodeReadingPath` + `CodeFileBrowser`；`testing.vue` → `TestingStrategy` + `TestingWorkflow` + `TestingAnatomy` + `TestingSamples` + `TestingCi` + `TestingPitfalls`。页面状态（active tab、选中文件、timer）留在对应 section 组件内。
 - **Section 组件**：扁平放在 `app/components/`，PascalCase 文件名 = 组件名（如 `CqrsSamples.vue`、`StackCatalog.vue`）；由父页面通过模板标签自动导入。重复的样例 Tab 视觉配置在 `app/utils/sampleTabs.ts`。
-- **数据模块**：长数据按领域拆到 `app/data/<domain>/`，原 `app/data/<domain>.ts` 只保留 `export * from './<domain>/index'`（显式 index 路径），保持 `~/data/<domain>` 导入不变。每个模块约 100–250 行；C# 规范源一文件一模块放 `app/data/code/files/*.ts`；`app/data/ddd/samples/*`、`app/data/cqrs/samples/*` 只做规范源引用或极薄的切片/元数据包装，不要复制实现。新增导出先加到子模块，并确保 barrel 重导出。
+- **数据模块**：长数据按领域拆到 `app/data/<domain>/`，原 `app/data/<domain>.ts` 只保留 `export * from './<domain>/index'`（显式 index 路径），保持 `~/data/<domain>` 导入不变。每个模块约 100–250 行；C# 规范源一文件一模块放 `app/data/code/files/*.ts`；`app/data/ddd/samples/*`、`app/data/cqrs/samples/*`、`app/data/testing/samples.ts` 只做规范源引用或极薄的切片/元数据包装，不要复制实现。新增导出先加到子模块，并确保 barrel 重导出。
 - **规模目标**：任何手写源文件 ≤ ~300 行；超出时按“页面 section / 数据领域 / 单一样例”拆，不要把大段模板或数据塞回页面。共享壳层（Header/Footer/PageHeader/SectionHeading/ChapterNav/CodeBlock 等）保持集中，不为单页复制。
 
 ## C# / 架构内容规则
 
 这些是站点的“事实层”，改动时必须让所有页面保持一致：
+
+- **测试章节（`/testing`）的规范测试源**：`OrderTests.cs`、`PlaceOrderHandlerTests.cs`、`DependencyTests.cs`、`PostgresFixture.cs`、`PlaceOrderEndpointTests.cs` 都在 `app/data/code/files/*.ts`（`/code` 的 tests 分组）。`/testing` 的样例 Tab 逐字引用这些文件，`shippedCancelTestSnippet` 由 `OrderTests.cs` 规范源切片；只有 CI YAML、分层/场景/反模式文案独立放在 `app/data/testing/*`，不要复制 C# 实现。
+- **测试写法约定**：xUnit v3（`TestContext.Current.CancellationToken`、`IAsyncLifetime` 返回 `ValueTask`）+ Shouldly（`.ShouldBe` / `.ShouldBeTrue`）；领域/应用测试不启动容器，只在端口边界用 fake；集成测试用 `WebApplicationFactory<Program>` + Testcontainers（`PostgreSqlBuilder("postgres:17-alpine")`、`RabbitMqBuilder("rabbitmq:4-alpine")`）连接真实 PostgreSQL / RabbitMQ，只替换外部 Catalog 端口与认证。`Program.cs` 末尾必须保留 `public partial class Program { }` 供 `WebApplicationFactory<Program>` 访问入口。
+- **测试故事线与数据**：`app/data/testing/workflow.ts` 的四类回归（`invariant → domain`、`handler → application`、`boundary → architecture`、`transaction → integration`）必须与规范源里的真实测试名/断言对应；`testLayers` 的 4 个 project 名称与 `architecture-structure.ts` 的 4 个 test 项目、`testingSamples`、`workflowStages` 必须同步；改动测试样例名或错误语义时运行 `pnpm test:unit`（`testing.spec.ts` + `code-consistency.spec.ts` 会报错）。
 
 - **Wolverine 是进程内命令/查询总线**：`IMessageBus.InvokeAsync`、静态 `Handle` 约定、`Before/After/Finally` 中间件；Handler 不实现 `ICommandHandler`，也不注册管道。
 - **MassTransit 只负责跨服务集成事件**（RabbitMQ、Outbox dispatcher）；不要把两者混成同一个总线。
@@ -176,7 +182,11 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 | --- | --- |
 | 7 个限界上下文 | `home.ts` heroStats、`ddd.ts` contexts、首页预览、README |
 | 4 个依赖层级 | `architecture.ts` layers、首页 heroStats |
-| 17 个 C# 文件 | `code.ts` sourceFiles、`code.vue` meta、`home.ts` heroStats |
+| 20 个 C# 文件（含 5 个测试文件） | `code.ts` sourceFiles、`code.vue` meta / description、`home.ts` heroStats、README / AGENTS |
+| 4 个测试项目 / 4 层测试 | `architecture-structure.ts` test 节点、`testing/layers.ts` testLayers、`testingSamples` 前 3 项、README |
+| 5 道流程门禁 | `testing/workflow.ts` workflowStages（4 层 + gate）、五道门播放器、README / AGENTS |
+| 5 段规范测试源 | `code/files` tests 分组（OrderTests / PlaceOrderHandlerTests / DependencyTests / PostgresFixture / PlaceOrderEndpointTests）、`testingSamples`、`/testing` meta |
+| 6 个测试反模式 | `testing/pitfalls.ts` testingPitfalls、`TestingPitfalls.vue`、README |
 | 30 个技术选型 | `stack.ts` stackItems、`stack.vue` 文案 |
 | 8 段 Wolverine 管道 | `cqrs.ts` pipelineStages、`PipelinePlayer.vue` |
 | 5 步 Saga | `distributed.ts` sagaSteps、SagaPlayer 文案 |
@@ -226,12 +236,13 @@ NUXT_APP_BASE_URL=/dotnet-microservices-showcase pnpm generate
 
 并在浏览器里检查：
 
-- 7 条路由 + 未知路由 404 都能打开；
+- 8 条路由 + 未知路由 404 都能打开；
 - 控制台没有非预期报错；
 - 滚动后 reveal 区块可见（不是一片空白）；
 - 移动端 390px 下没有横向溢出，Header 菜单能打开 `USlideover` 并正常关闭；
 - 页面标题为 `... · NEXUS`，且不重复 NEXUS；
-- Nuxt UI 交互抽查：/code 复制代码弹出 Toast、移动端 `USelect` 切换文件、/cqrs 与 /distributed 的 `UTabs` 切换样例、/stack 筛选按钮与 /code 筛选按钮状态同步。
+- Nuxt UI 交互抽查：/code 复制代码弹出 Toast、移动端 `USelect` 切换文件、/cqrs 与 /distributed 的 `UTabs` 切换样例、/stack 筛选按钮与 /code 筛选按钮状态同步；/testing 的五道门播放器可用 `UToggleGroup` 切换场景并运行（正常提交 → 全部通过 / 依赖越界 → 在架构测试被拦截、后续门禁 skipped），重放不会串台，样例 Tab 可切换 5 段规范源码，390px 下无横向溢出。
+- `/testing` 的 C# 测试样例核对：领域/应用/架构/集成测试与夹具均来自 `/code` 规范源；`OrderTests.Cancel_after_shipped_is_rejected` 在注入领域回归时失败，`DependencyTests.Domain_must_not_reference_any_technology` 在注入依赖越界时失败；`PlaceOrderHandlerTests` 不引用 EF Core/HttpClient，`PlaceOrderEndpointTests` 用真实 PostgreSQL 断言 `ordering.orders` 与 `ordering.outbox_messages`；没有任何 `Thread.Sleep` / `Task.Delay` 同步或 `OrderStatus.Pending`。
 - Nuxt 模块抽查：`/architecture` 的 `ArchitectureStructure` 蓝图 `NuxtImg` 成功加载（`naturalWidth > 0`）且树节点可点击切换详情；`html.lang=zh-CN`、`html.dark`；Header/Footer/404 文案来自 `i18n/locales/zh-CN.json`；`/__nuxt-hints` 在 dev 返回 200。
 - 只用 Chrome 做浏览器验证；不要用 Edge。
 
