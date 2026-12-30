@@ -4,8 +4,7 @@
 /* Tailwind scans nuxt.config.ts for pageTransition utility classes. */
 @source '../../../nuxt.config.ts';
 
-/* Brand ramp. ion is a custom palette so Nuxt UI can build primary-50..950;
-   aqua/secondary/info reuse Tailwind's built-in cyan (#22d3ee = cyan-400). */
+/* Brand ramp. ion is a custom palette so Nuxt UI can build primary-50..950. */
 @theme static {
   --color-ion-50: #f4f1ff;
   --color-ion-100: #ebe5ff;
@@ -20,6 +19,9 @@
   --color-ion-950: #21144f;
 }
 
+/* Semantic tokens default to the light "daylight observatory" palette; `.dark`
+   restores the obsidian palette. `--color-white` is intentionally theme-reactive:
+   text-white/border-white/bg-white utilities become warm ink tints in light mode. */
 @theme {
   --font-sans:
     'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
@@ -28,19 +30,21 @@
     'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
 
-  --color-void: #05060b;
-  --color-ink: #080a11;
-  --color-panel: #0c0f19;
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-mist: #9aa1b9;
-  --color-faint: #6b7189;
+  --color-void: #f6f4ee;
+  --color-ink: #fffefb;
+  --color-panel: #f0ede5;
+  --color-line: rgb(17 24 39 / 0.10);
+  --color-mist: #475569;
+  --color-faint: #64748b;
+  --color-white: #111827;
 
-  --color-ion: #7c5cff;
-  --color-ion-soft: #a78bfa;
-  --color-aqua: #22d3ee;
-  --color-lime: #d4ff6b;
-  --color-amber: #ffb86b;
-  --color-rose: #ff7a9c;
+  --color-ion: #6d4aff;
+  --color-ion-soft: #5b3df5;
+  --color-aqua: #0e7490;
+  --color-lime: #4d7c0f;
+  --color-amber: #b45309;
+  --color-rose: #be123c;
+  --color-on-accent: #ffffff;
 
   /* Only ambient loops Tailwind doesn't ship. Marquee uses Nuxt UI's UMarquee;
      rotations, ping and pulse use Tailwind's built-in animate-* utilities. */
@@ -71,54 +75,116 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Nuxt UI runtime variables. Semantic colors come from app.config.ts (primary: ion,
-   secondary/info: cyan); only the brand-tuned tones and obsidian surfaces live here. */
+/* Daylight palette: ink on warm paper; accent shades darkened for AA text contrast.
+   The `--nx-*` colors feed data-driven inline styles (layers, contexts, traces). */
 :root {
   --ui-radius: 0.25rem;
   --ui-container: 1240px;
   --ui-header-height: 4rem;
+  --ui-success: #3f6212;
+  --ui-warning: #b45309;
+  --ui-error: #be123c;
+  --ui-bg: #fffefb;
+  --ui-bg-muted: #f3f0e8;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #ece8dd;
+  --ui-bg-inverted: #111827;
+  --ui-border: rgb(17 24 39 / 0.10);
+  --ui-border-muted: rgb(17 24 39 / 0.07);
+  --ui-border-accented: rgb(17 24 39 / 0.17);
+  --ui-border-inverted: #111827;
+  --ui-text-dimmed: #64748b;
+  --ui-text-muted: #526075;
+  --ui-text-toned: #334155;
+  --ui-text: #1e293b;
+  --ui-text-highlighted: #0f172a;
+  --ui-text-inverted: #ffffff;
+  --nx-violet: #6d4aff;
+  --nx-ion: #5b3df5;
+  --nx-cyan: #0e7490;
+  --nx-lime: #4d7c0f;
+  --nx-amber: #b45309;
+  --nx-rose: #be123c;
+  --nx-blue: #2563eb;
+  --nx-lavender: #6d28d9;
+  --nx-fuchsia: #a21caf;
+  --nx-yellow: #a16207;
+  --nx-slate: #64748b;
+  --nx-grid-line: rgb(17 24 39 / 0.055);
+  --nx-grid-dot: rgb(17 24 39 / 0.12);
+  --nx-scroll-thumb: #c9c3b5;
+  --nx-card-shadow: rgb(70 55 25 / 0.28);
+  color-scheme: light;
 }
+
+/* Obsidian palette. A nested `.dark` on code windows/terminals keeps them dark
+   in light mode; it also re-arms Nuxt UI's dark: variants for those islands. */
 .dark {
+  --color-void: #05060b;
+  --color-ink: #080a11;
+  --color-panel: #0c0f19;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-mist: #9aa1b9;
+  --color-faint: #6b7189;
+  --color-white: #ffffff;
+  --color-ion: #7c5cff;
+  --color-ion-soft: #a78bfa;
+  --color-aqua: #22d3ee;
+  --color-lime: #d4ff6b;
+  --color-amber: #ffb86b;
+  --color-rose: #ff7a9c;
   --ui-success: #d4ff6b;
   --ui-warning: #ffb86b;
   --ui-error: #ff7a9c;
-
-  --ui-bg: var(--color-void);
-  --ui-bg-muted: var(--color-ink);
-  --ui-bg-elevated: var(--color-panel);
+  --ui-bg: #05060b;
+  --ui-bg-muted: #080a11;
+  --ui-bg-elevated: #0c0f19;
   --ui-bg-accented: #111422;
   --ui-bg-inverted: #ffffff;
-
-  --ui-border: var(--color-line);
+  --ui-border: rgb(255 255 255 / 0.08);
   --ui-border-muted: rgb(255 255 255 / 0.06);
   --ui-border-accented: rgb(255 255 255 / 0.14);
   --ui-border-inverted: #ffffff;
-
-  --ui-text-dimmed: var(--color-faint);
+  --ui-text-dimmed: #6b7189;
   --ui-text-muted: #8b91a8;
-  --ui-text-toned: var(--color-mist);
+  --ui-text-toned: #9aa1b9;
   --ui-text: #c9cddb;
   --ui-text-highlighted: #ffffff;
   --ui-text-inverted: #05060b;
+  --nx-violet: #a78bfa;
+  --nx-ion: #7c5cff;
+  --nx-cyan: #22d3ee;
+  --nx-lime: #d4ff6b;
+  --nx-amber: #ffb86b;
+  --nx-rose: #ff7a9c;
+  --nx-blue: #8ab4ff;
+  --nx-lavender: #c4b5fd;
+  --nx-fuchsia: #f0abfc;
+  --nx-yellow: #fbbf24;
+  --nx-slate: #9aa1b9;
+  --nx-grid-line: rgb(255 255 255 / 0.055);
+  --nx-grid-dot: rgb(255 255 255 / 0.16);
+  --nx-scroll-thumb: #2a2450;
+  --nx-card-shadow: rgb(0 0 0 / 0.9);
+  color-scheme: dark;
 }
 
 @layer base {
   html {
     @apply scroll-smooth overflow-x-clip antialiased;
-    color-scheme: dark;
     text-rendering: optimizeLegibility;
     scrollbar-width: thin;
-    scrollbar-color: #2a2450 #070810;
+    scrollbar-color: var(--nx-scroll-thumb) transparent;
   }
   body {
     @apply overflow-x-hidden bg-void font-sans;
-    color: rgb(236 238 248 / 0.92);
+    color: color-mix(in oklab, var(--color-white) 90%, transparent);
     font-feature-settings: 'cv11', 'ss01';
   }
   h1, h2, h3, h4 { @apply font-display tracking-[-0.02em] text-balance; }
   p { @apply text-pretty; }
   button:not(:disabled), [role='button']:not(:disabled) { @apply cursor-pointer; }
-  ::selection { @apply bg-ion/85 text-white; }
+  ::selection { background: var(--color-ion); color: var(--color-on-accent); }
   :focus-visible { @apply rounded-[4px] outline-2 outline-offset-[3px] outline-aqua; }
 }
 

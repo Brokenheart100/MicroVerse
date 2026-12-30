@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { decisions } from '~/data/distributed'
+import { decisions as rawDecisions } from '~/data/distributed'
+
+const { tr, localize } = useContent()
+const decisions = localize(rawDecisions)
 
 function decisionColor(tone: string): 'info' | 'primary' | 'warning' {
   if (tone === 'aqua') return 'info'
@@ -14,7 +17,7 @@ function decisionColor(tone: string): 'info' | 'primary' | 'warning' {
       <UCard :ui="{ body: 'p-0 sm:p-0' }">
         <div class="border-b border-line/70 px-6 py-5">
           <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-faint">decision rules</p>
-          <h3 class="mt-1.5 font-display text-xl text-white">同步还是异步？按这三个问题选</h3>
+          <h3 class="mt-1.5 font-display text-xl text-white">{{ tr('同步还是异步？按这三个问题选') }}</h3>
         </div>
         <div class="divide-y divide-line/60">
           <div

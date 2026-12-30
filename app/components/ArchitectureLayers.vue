@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { AnimatePresence, Motion } from 'motion-v'
-import { layers } from '~/data/architecture'
+import { layers as rawLayers } from '~/data/architecture'
+
+const { localize } = useContent()
+const layers = localize(rawLayers)
 
 const activeLayerId = ref('domain')
 const activeLayer = computed(() => layers.find((layer) => layer.id === activeLayerId.value) ?? layers[0]!)
@@ -32,12 +35,12 @@ const activeLayer = computed(() => layers.find((layer) => layer.id === activeLay
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-3">
                     <span class="font-mono text-[11px] tracking-[0.2em]" :style="{ color: activeLayer.color }">{{ activeLayer.index }}</span>
-                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-white/40">{{ activeLayer.en }}</span>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">{{ activeLayer.en }}</span>
                   </div>
                   <UBadge
                     color="neutral"
                     variant="subtle"
-                    class="rounded-full border border-white/10 bg-transparent px-2.5 py-1 font-mono text-[9.5px] font-normal normal-case tracking-normal text-white/45 ring-0"
+                    class="rounded-full border border-white/10 bg-transparent px-2.5 py-1 font-mono text-[9.5px] font-normal normal-case tracking-normal text-mist ring-0"
                   >{{ activeLayer.metric }}</UBadge>
                 </div>
 
@@ -48,27 +51,27 @@ const activeLayer = computed(() => layers.find((layer) => layer.id === activeLay
                 <p class="mt-4 text-[13px] leading-relaxed text-mist">{{ activeLayer.summary }}</p>
 
                 <div class="mt-6 space-y-2.5">
-                  <p class="font-mono text-[9.5px] uppercase tracking-[0.2em] text-white/25">Responsibilities</p>
+                  <p class="font-mono text-[9.5px] uppercase tracking-[0.2em] text-faint">Responsibilities</p>
                   <div v-for="item in activeLayer.responsibilities" :key="item" class="flex items-start gap-2.5">
                     <UIcon name="i-lucide-check" class="mt-0.5 size-3.5 shrink-0" :style="{ color: activeLayer.color }" />
-                    <span class="text-[12.5px] leading-relaxed text-white/60">{{ item }}</span>
+                    <span class="text-[12.5px] leading-relaxed text-mist">{{ item }}</span>
                   </div>
                 </div>
 
                 <div class="mt-6 grid gap-4 border-t border-white/[0.07] pt-5 sm:grid-cols-2">
                   <div>
-                    <p class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-lime/60">Allowed</p>
+                    <p class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-lime">Allowed</p>
                     <ul class="mt-2 space-y-1.5">
-                      <li v-for="item in activeLayer.allows" :key="item" class="flex items-start gap-1.5 text-[11.5px] text-white/50">
-                        <UIcon name="i-lucide-check" class="mt-0.5 size-3 shrink-0 text-lime/50" />{{ item }}
+                      <li v-for="item in activeLayer.allows" :key="item" class="flex items-start gap-1.5 text-[11.5px] text-mist">
+                        <UIcon name="i-lucide-check" class="mt-0.5 size-3 shrink-0 text-lime" />{{ item }}
                       </li>
                     </ul>
                   </div>
                   <div>
-                    <p class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-rose/60">Forbidden</p>
+                    <p class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-rose">Forbidden</p>
                     <ul class="mt-2 space-y-1.5">
-                      <li v-for="item in activeLayer.forbids" :key="item" class="flex items-start gap-1.5 text-[11.5px] text-white/50">
-                        <UIcon name="i-lucide-x" class="mt-0.5 size-3 shrink-0 text-rose/50" />{{ item }}
+                      <li v-for="item in activeLayer.forbids" :key="item" class="flex items-start gap-1.5 text-[11.5px] text-mist">
+                        <UIcon name="i-lucide-x" class="mt-0.5 size-3 shrink-0 text-rose" />{{ item }}
                       </li>
                     </ul>
                   </div>
@@ -78,7 +81,7 @@ const activeLayer = computed(() => layers.find((layer) => layer.id === activeLay
                   <code
                     v-for="artifact in activeLayer.artifacts"
                     :key="artifact"
-                    class="rounded-md border border-white/[0.07] bg-black/20 px-2 py-1 font-mono text-[9.5px] text-white/35"
+                    class="rounded-md border border-white/[0.07] bg-ink/60 px-2 py-1 font-mono text-[9.5px] text-faint"
                   >{{ artifact }}</code>
                 </div>
               </Motion>

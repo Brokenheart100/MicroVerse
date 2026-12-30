@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { codeLayers, lineCount, sourceFiles, type CodeLayer } from '~/data/code'
+import { codeLayers as rawCodeLayers, lineCount, sourceFiles as rawSourceFiles, type CodeLayer } from '~/data/code'
 
 const { t } = useI18n()
+const { tr, localize } = useContent()
+const codeLayers = localize(rawCodeLayers)
+const sourceFiles = localize(rawSourceFiles)
 const selectedId = defineModel<string>('selectedId', { default: 'order' })
 const activeLayer = ref<CodeLayer | 'all'>('all')
 
@@ -37,8 +40,10 @@ const selectedIndex = computed(() =>
 )
 
 function layerColor(layer: CodeLayer) {
-  return codeLayers.find((item) => item.id === layer)?.color ?? '#9aa1b9'
+  return codeLayers.find((item) => item.id === layer)?.color ?? 'var(--nx-slate)'
 }
+
+const activeColor = computed(() => layerColor(selectedFile.value.layer))
 
 function layerLabel(layer: CodeLayer) {
   return codeLayers.find((item) => item.id === layer)?.label ?? layer
@@ -74,7 +79,7 @@ function step(delta: number) {
 
 <template>
   <div
-    class="overflow-hidden rounded-3xl border border-line bg-ink/70 shadow-[0_30px_120px_-50px_rgba(124,92,255,0.35)]">
+    class="overflow-hidden rounded-3xl border border-line bg-ink/70 shadow-[0_30px_120px_-50px_color-mix(in_srgb,var(--nx-ion)_35%,transparent)]">
     <div class="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
       <div class="flex items-center gap-2 font-mono text-[11px] text-faint">
         <span class="size-2 rounded-full bg-rose/70" />
@@ -96,7 +101,7 @@ function step(delta: number) {
           @click="setLayer('all')"
         >
           <span>
-            全部
+            {{ tr('全部') }}
             <span class="font-mono text-[10px] text-faint">{{ layerCount('all') }}</span>
           </span>
         </UButton>
@@ -120,7 +125,7 @@ function step(delta: number) {
       </div>
 
       <div class="flex items-center gap-2 text-[11px] text-faint">
-        <span class="font-mono">{{ totalLines.toLocaleString() }} 行</span>
+        <span class="font-mono">{{ tr('{n} 行', { n: totalLines.toLocaleString() }) }}</span>
         <span class="text-line">/</span>
         <span class="font-mono">C# 14</span>
       </div>
@@ -129,14 +134,14 @@ function step(delta: number) {
     <div class="grid lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside class="border-b border-line lg:border-b-0 lg:border-r">
         <div class="p-4 md:hidden">
-          <label class="text-[11px] uppercase tracking-[0.18em] text-faint" for="file-select">文件</label>
+          <label class="text-[11px] uppercase tracking-[0.18em] text-faint" for="file-select">{{ tr('文件') }}</label>
           <USelect
             id="file-select"
             v-model="selectedId"
             :items="fileOptions"
             size="sm"
             variant="none"
-            aria-label="文件"
+            :aria-label="tr('文件')"
             class="mt-2"
             :ui="{
               base: 'w-full justify-between rounded-lg border border-line bg-panel px-3 py-2 pe-9 font-mono text-xs text-mist outline-none transition-colors hover:border-white/20 focus:border-ion/60 focus-visible:outline-none data-[state=open]:border-ion/60',
@@ -152,12 +157,12 @@ function step(delta: number) {
             <span class="font-mono text-[10px] text-faint">Nexus.sln</span>
           </div>
 
-          <div class="max-h-190 overflow-y-auto px-2 pb-4 [scrollbar-gutter:stable]">
+          <div class="max-h-190 overflow-y-auto px-2 pb-4 [scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:var(--nx-scroll-thumb)_transparent]">
             <div v-for="group in grouped" :key="group.id" class="mb-4">
               <div class="flex items-center gap-2 px-3 py-1.5">
                 <span class="size-1.5 rounded-full" :style="{ backgroundColor: group.color }" />
                 <span class="text-[10px] uppercase tracking-[0.16em] text-faint">{{ group.en }}</span>
-                <span class="ml-auto font-mono text-[10px] text-faint/70">{{ group.files.length }}</span>
+                <span class="ml-auto font-mono text-[10px] text-faint">{{ group.files.length }}</span>
               </div>
 
               <UButton
@@ -188,7 +193,7 @@ function step(delta: number) {
                 >
                   {{ file.name }}
                 </span>
-                <span class="relative font-mono text-[10px] text-faint/60">{{ lineCount(file.code) }}</span>
+                <span class="relative font-mono text-[10px] text-faint">{{ lineCount(file.code) }}</span>
               </UButton>
             </div>
           </div>
@@ -203,12 +208,12 @@ function step(delta: number) {
             size="sm"
             class="gap-1.5 border px-2.5 py-1 font-sans text-[10px] font-normal leading-normal tracking-[0.14em]"
             :style="{
-              color: layerColor(selectedFile.layer),
-              borderColor: `${layerColor(selectedFile.layer)}33`,
-              backgroundColor: `${layerColor(selectedFile.layer)}10`,
+              color: activeColor,
+              borderColor: withAlpha(activeColor, 20),
+              backgroundColor: withAlpha(activeColor, 6),
             }"
           >
-            <span class="size-1.5 rounded-full" :style="{ backgroundColor: layerColor(selectedFile.layer) }" />
+            <span class="size-1.5 rounded-full" :style="{ backgroundColor: activeColor }" />
             {{ layerLabel(selectedFile.layer) }}
           </UBadge>
 
@@ -253,7 +258,7 @@ function step(delta: number) {
 
           <div class="mt-3 flex flex-wrap gap-1.5">
             <UBadge v-for="tag in selectedFile.tags" :key="tag">{{ tag }}</UBadge>
-            <UBadge>{{ lineCount(selectedFile.code) }} 行</UBadge>
+            <UBadge>{{ tr('{n} 行', { n: lineCount(selectedFile.code) }) }}</UBadge>
           </div>
         </div>
 
@@ -271,7 +276,7 @@ function step(delta: number) {
 
         <div
           class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 text-[11px] text-faint">
-          <span>只读视图 · 代码经过压缩，保留关键结构</span>
+          <span>{{ tr('只读视图 · 代码经过压缩，保留关键结构') }}</span>
           <span class="font-mono">{{ String(selectedIndex + 1).padStart(2, '0') }} / {{
             String(visibleFiles.length).padStart(2, '0') }}</span>
         </div>

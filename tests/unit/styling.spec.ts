@@ -36,8 +36,8 @@ describe('Tailwind-first styling', () => {
   })
 
   it('keeps main.css a slim theme sheet (tokens, keyframes, Nuxt UI vars, base, 4 utilities)', () => {
-    // Budget guard: component styling belongs in Tailwind utilities, not here.
-    expect(mainLines, 'Move new styling to template utilities instead of growing main.css').toBeLessThanOrEqual(160)
+    // Budget guard: light/dark tokens live here; component styling stays in utilities.
+    expect(mainLines, 'Move new styling to template utilities instead of growing main.css').toBeLessThanOrEqual(230)
     expect([...mainCss.matchAll(/^@utility ([a-z-]+)/gm)].map((match) => match[1])).toEqual([
       'shell',
       'section-pad',
@@ -46,6 +46,11 @@ describe('Tailwind-first styling', () => {
     ])
     // Scrollbars use the standard scrollbar-width / scrollbar-color properties.
     expect(mainCss).not.toMatch(/::-webkit-scrollbar/)
+    // Theme contract: both palettes must define the flipped ink alias and surface tokens.
+    expect(mainCss).toMatch(/@theme \{[\s\S]*--color-white: #111827;/)
+    expect(mainCss).toMatch(/\.dark \{[\s\S]*--color-white: #ffffff;/)
+    expect(mainCss).toContain('--nx-violet')
+    expect(mainCss).toContain('--color-on-accent')
   })
 
   it('registers no dead animations and defines every custom one used in templates', () => {

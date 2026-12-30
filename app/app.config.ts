@@ -1,13 +1,15 @@
 // Nuxt UI runtime configuration. Tailwind tokens live in assets/css/main.css;
 // this file maps the NEXUS brand onto Nuxt UI's semantic color aliases and
-// themes the shared primitives so every U* component inherits the obsidian look.
+// themes the shared primitives so every U* component inherits the active look.
 
 // Mirrors the bespoke .panel surface as utilities so Nuxt UI Card can replace
 // hand-written panels without visual drift.
+// Theme-reactive glass: `white` flips to ink in light mode, so the same utility
+// list renders dark glass on obsidian and frosted paper on the daylight palette.
 const panelRoot = [
   'relative overflow-hidden rounded-[1.25rem] border border-white/[0.08]',
-  'bg-ink/72 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.012))]',
-  'shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05),0_24px_60px_-40px_rgba(0,0,0,0.9)]',
+  'bg-ink/72 bg-linear-to-b from-white/[0.045] to-white/[0.012]',
+  'shadow-[0_24px_60px_-40px_var(--nx-card-shadow)]',
   'backdrop-blur-xl ring-0 ring-transparent divide-y-0',
 ].join(' ')
 

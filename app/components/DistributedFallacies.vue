@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { fallacies } from '~/data/distributed'
+import { fallacies as rawFallacies } from '~/data/distributed'
+
+const { tr, localize } = useContent()
+const fallacies = localize(rawFallacies)
 </script>
 
 <template>
@@ -7,8 +10,8 @@ import { fallacies } from '~/data/distributed'
     <RevealOnScroll>
       <SectionHeading
         kicker="Fallacies"
-        title="分布式计算的八个谬误"
-        lead="每一条都被真实事故验证过。把它们贴在架构评审的墙上。"
+        :title="tr('分布式计算的八个谬误')"
+        :lead="tr('每一条都被真实事故验证过。把它们贴在架构评审的墙上。')"
         index="4.6"
       />
     </RevealOnScroll>

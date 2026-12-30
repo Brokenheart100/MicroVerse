@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const nav = useSiteNav()
+const localePath = useLocalePath()
 const year = 2026
 const stackChips = ['.NET 10 LTS', 'EF Core 10', 'Aspire', 'MassTransit', 'OpenTelemetry']
 
@@ -58,7 +59,7 @@ function toTop() {
                 </a>
               </li>
               <li>
-                <NuxtLink to="/code" class="link-underline text-[14px] text-mist transition-colors hover:text-white">
+                <NuxtLink :to="localePath('/code')" class="link-underline text-[14px] text-mist transition-colors hover:text-white">
                   {{ t('footer.links.codeIndex') }}
                 </NuxtLink>
               </li>
@@ -87,7 +88,7 @@ function toTop() {
 
       <div class="relative mt-10 select-none overflow-hidden">
         <p
-          class="font-display text-[19vw] font-bold leading-[0.78] tracking-[-0.05em] text-transparent opacity-[0.16] [background:linear-gradient(180deg,rgba(255,255,255,0.5),transparent_75%)] [-webkit-background-clip:text] [background-clip:text] lg:text-[15rem]"
+          class="bg-gradient-to-b from-white/50 to-transparent bg-clip-text font-display text-[19vw] font-bold leading-[0.78] tracking-[-0.05em] text-transparent opacity-[0.16] lg:text-[15rem]"
         >
           NEXUS
         </p>

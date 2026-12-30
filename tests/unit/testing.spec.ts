@@ -28,7 +28,7 @@ describe('C# standard testing workflow', () => {
       expect(loop.title.length, loop.id).toBeGreaterThan(4)
       expect(loop.detail.length, loop.id).toBeGreaterThan(20)
       expect(loop.cue, loop.id).toBeTruthy()
-      expect(loop.color, loop.id).toMatch(/^#[0-9a-f]{6}$/)
+      expect(loop.color, loop.id).toMatch(/^var\(--nx-[a-z]+\)$/)
     }
 
     expect(testLayers.map((layer) => layer.id)).toEqual(['domain', 'application', 'architecture', 'integration'])
@@ -43,7 +43,7 @@ describe('C# standard testing workflow', () => {
       expect(layer.question.length, layer.id).toBeGreaterThan(8)
       expect(layer.scope.length, layer.id).toBeGreaterThan(10)
       expect(layer.limit.length, layer.id).toBeGreaterThan(10)
-      expect(layer.color, layer.id).toMatch(/^#[0-9a-f]{6}$/)
+      expect(layer.color, layer.id).toMatch(/^var\(--nx-[a-z]+\)$/)
     }
     // The feedback ladder gets progressively slower from inner unit tests to container-backed integration tests.
     expect(testLayers[0]!.feedback).toBe('< 1s')
@@ -60,7 +60,7 @@ describe('C# standard testing workflow', () => {
       expect(stage.command, stage.id).toBeTruthy()
       expect(stage.proves, stage.id).toBeTruthy()
       expect(stage.duration, stage.id).toBeTruthy()
-      expect(stage.color, stage.id).toMatch(/^#[0-9a-f]{6}$/)
+      expect(stage.color, stage.id).toMatch(/^var\(--nx-[a-z]+\)$/)
     }
     const gate = workflowStages.find((stage) => stage.id === 'gate')!
     expect(gate.command).toBe('gh pr checks --watch')
@@ -180,7 +180,7 @@ describe('C# standard testing workflow', () => {
     }
   })
 
-  it('keeps the six pitfalls and the test-suite hygiene rules in sync', () => {
+  it('keeps the six pitfalls and the EF/SQL column mapping in sync', () => {
     expect(testingPitfalls).toHaveLength(6)
     expect(new Set(testingPitfalls.map((pitfall) => pitfall.title)).size).toBe(6)
     for (const pitfall of testingPitfalls) {
@@ -190,21 +190,8 @@ describe('C# standard testing workflow', () => {
     const combined = testingPitfalls.map((pitfall) => `${pitfall.title} ${pitfall.symptom} ${pitfall.fix}`).join(' ')
     for (const keyword of ['E2E', 'InMemory', 'Thread.Sleep', '确定性', '覆盖率']) expect(combined, keyword).toContain(keyword)
 
-    // New test samples must stay deterministic and free of the banned async shortcuts.
-    for (const file of [orderTestsSourceFile, placeOrderHandlerTestsSourceFile, postgresFixtureSourceFile, placeOrderEndpointTestsSourceFile]) {
-      expect(file.code, file.name).not.toMatch(/Thread\.Sleep|Task\.Delay/)
-      expect(file.code, file.name).not.toMatch(/\bMock<|Substitute\.For/)
-    }
-    expect(placeOrderHandlerTestsSourceFile.code).not.toMatch(/using Microsoft\.EntityFrameworkCore|DbContext|HttpClient/)
-    expect(postgresFixtureSourceFile.code).toContain('public sealed class PostgresFixture : IAsyncLifetime')
-    expect(postgresFixtureSourceFile.code).toContain('ValueTask InitializeAsync()')
-    expect(placeOrderEndpointTestsSourceFile.code).toContain('WebApplicationFactory<Program>')
-    expect(placeOrderEndpointTestsSourceFile.code).toContain('Database.Migrate()')
-    expect(placeOrderEndpointTestsSourceFile.code).toContain('ordering.orders')
-    expect(placeOrderEndpointTestsSourceFile.code).toContain('ordering.outbox_messages')
-    expect(placeOrderEndpointTestsSourceFile.code).toContain('HttpStatusCode.Created')
-    expect(placeOrderEndpointTestsSourceFile.code).toContain('HttpStatusCode.Conflict')
-    // The SQL the integration test runs must match the explicit EF Core column mapping.
+    // Canonical test-source hygiene lives in canonical-test-sources.spec.ts; here we only
+    // lock the SQL used by the integration test to the explicit EF Core column mapping.
     for (const column of ['id', 'status', 'total_amount']) {
       expect(orderConfigurationSourceFile.code, 'EF mapping column ' + column).toContain(`.HasColumnName("${column}")`)
       expect(placeOrderEndpointTestsSourceFile.code, 'integration SQL column ' + column).toContain(column)

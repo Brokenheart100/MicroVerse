@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useReducedMotion } from 'motion-v'
 import { computed } from 'vue'
-import { traceSpans, traceTotal } from '~/data/distributed'
+import { traceSpans as rawTraceSpans, traceTotal } from '~/data/distributed'
+
+const { tr, localize } = useContent()
+const traceSpans = localize(rawTraceSpans)
 
 const reduced = useReducedMotion()
 const ticks = [0, 35.5, 71, 106.5, 142]
@@ -16,6 +19,11 @@ function width(span: { duration: number }) {
 }
 
 const domains = computed(() => traceSpans.filter((span) => span.id === 'domain' || span.id === 'db'))
+
+// Blend the accent with the theme foreground so duration labels stay legible on tinted bars in both themes.
+function labelColor(span: { color: string }) {
+  return `color-mix(in srgb, ${span.color} 60%, var(--color-white))`
+}
 </script>
 
 <template>
@@ -78,7 +86,12 @@ const domains = computed(() => traceSpans.filter((span) => span.id === 'domain' 
               <Motion
                 as="div"
                 class="absolute inset-y-0 origin-left overflow-hidden rounded-[4px]"
-                :style="{ left: left(span), width: width(span), backgroundColor: `${span.color}26`, border: `1px solid ${span.color}66` }"
+                :style="{
+                  left: left(span),
+                  width: width(span),
+                  backgroundColor: withAlpha(span.color, 15),
+                  border: `1px solid ${withAlpha(span.color, 40)}`,
+                }"
                 :initial="reduced ? undefined : { scaleX: 0, opacity: 0 }"
                 :while-in-view="reduced ? undefined : { scaleX: 1, opacity: 1 }"
                 :in-view-options="{ once: true, amount: 0.4 }"
@@ -86,11 +99,11 @@ const domains = computed(() => traceSpans.filter((span) => span.id === 'domain' 
               >
                 <span
                   class="absolute inset-y-0 left-0 rounded-[3px]"
-                  :style="{ width: '100%', background: `linear-gradient(90deg, ${span.color}55, ${span.color}18)` }"
+                  :style="{ width: '100%', background: `linear-gradient(90deg, ${withAlpha(span.color, 33)}, ${withAlpha(span.color, 9)})` }"
                 />
                 <span
                   class="relative z-10 flex h-full items-center truncate px-1.5 font-mono text-[9px]"
-                  :style="{ color: span.color }"
+                  :style="{ color: labelColor(span) }"
                 >
                   {{ span.duration }}ms
                 </span>
@@ -102,9 +115,8 @@ const domains = computed(() => traceSpans.filter((span) => span.id === 'domain' 
 
       <div class="mt-5 grid gap-3 border-t border-line/60 pt-4 sm:grid-cols-[1fr,auto] sm:items-center">
         <p class="text-[12px] leading-relaxed text-faint">
-          真正花在领域逻辑上的只有
-          <span class="text-lime">{{ domains.find((span) => span.id === 'domain')?.duration }}ms</span>；
-          其余是鉴权、网络、数据库与序列化。优化的顺序，应该按这张图的宽度来。
+          {{ tr('真正花在领域逻辑上的只有') }}
+          <span class="text-lime">{{ domains.find((span) => span.id === 'domain')?.duration }}ms</span>{{ tr('；其余是鉴权、网络、数据库与序列化。优化的顺序，应该按这张图的宽度来。') }}
         </p>
         <p class="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
           depth {{ maxDepth }} · 8 spans

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { sagaSteps } from '~/data/distributed'
+import { sagaSteps as rawSagaSteps } from '~/data/distributed'
 
 type Phase = 'idle' | 'forward' | 'compensate' | 'done' | 'failed'
 type FailureMode = 'none' | 'payment' | 'shipping'
 type StepStatus = 'pending' | 'active' | 'done' | 'failed' | 'compensated' | 'skipped'
 
+const { tr, localize } = useContent()
+const sagaSteps = localize(rawSagaSteps)
+
 const failureModes: { value: FailureMode; label: string }[] = [
-  { value: 'none', label: '正常下单' },
-  { value: 'payment', label: '支付拒绝' },
-  { value: 'shipping', label: '配送超时' },
+  { value: 'none', label: tr('正常下单') },
+  { value: 'payment', label: tr('支付拒绝') },
+  { value: 'shipping', label: tr('配送超时') },
 ]
 
 const phase = ref<Phase>('idle')
@@ -110,15 +113,15 @@ function statusOf(index: number): StepStatus {
 const phaseLabel = computed(() => {
   switch (phase.value) {
     case 'forward':
-      return { text: 'Saga 执行中', color: '#a78bfa' }
+      return { text: tr('Saga 执行中'), color: 'var(--nx-violet)' }
     case 'compensate':
-      return { text: '补偿事务执行中', color: '#ffb86b' }
+      return { text: tr('补偿事务执行中'), color: 'var(--nx-amber)' }
     case 'done':
-      return { text: '全部完成', color: '#d4ff6b' }
+      return { text: tr('全部完成'), color: 'var(--nx-lime)' }
     case 'failed':
-      return { text: '已回滚，状态一致', color: '#ff7a9c' }
+      return { text: tr('已回滚，状态一致'), color: 'var(--nx-rose)' }
     default:
-      return { text: '等待触发', color: '#6b7189' }
+      return { text: tr('等待触发'), color: 'var(--nx-slate)' }
   }
 })
 
@@ -144,7 +147,7 @@ onBeforeUnmount(clearTimers)
         <div class="mt-1.5 flex items-center gap-2.5">
           <span
             class="size-2 rounded-full"
-            :style="{ backgroundColor: phaseLabel.color, boxShadow: `0 0 12px ${phaseLabel.color}` }"
+            :style="{ backgroundColor: phaseLabel.color, boxShadow: `0 0 12px ${withAlpha(phaseLabel.color, 60)}` }"
           />
           <h3 class="font-display text-lg text-white sm:text-xl">{{ phaseLabel.text }}</h3>
         </div>
@@ -159,7 +162,7 @@ onBeforeUnmount(clearTimers)
           variant="ghost"
           active-color="neutral"
           active-variant="ghost"
-          aria-label="Saga 故障模式"
+          :aria-label="tr('Saga 故障模式')"
           class="flex items-center gap-0 rounded-full border border-line bg-ink/60 p-1"
           :ui="{
             item: 'px-3 py-1.5 text-[11px] font-normal leading-[16.5px] text-faint transition-colors hover:bg-transparent hover:text-mist active:bg-transparent aria-pressed:bg-white/10! aria-pressed:text-white aria-pressed:hover:bg-white/10! aria-pressed:hover:text-white aria-pressed:active:bg-white/10! disabled:opacity-50',
@@ -171,8 +174,8 @@ onBeforeUnmount(clearTimers)
           color="primary"
           variant="solid"
           :leading-icon="phase === 'idle' ? 'i-lucide-play' : 'i-lucide-rotate-ccw'"
-          :label="phase === 'idle' ? '执行' : '重放'"
-          class="gap-2 bg-ion px-4 py-2 text-xs font-semibold text-white hover:bg-ion-soft"
+          :label="phase === 'idle' ? tr('执行') : tr('重放')"
+          class="gap-2 bg-ion px-4 py-2 text-xs font-semibold text-on-accent hover:bg-ion-soft"
           :ui="{ leadingIcon: 'size-3.5' }"
           @click="run"
         />
@@ -196,7 +199,7 @@ onBeforeUnmount(clearTimers)
             class="grid size-7 place-items-center rounded-full border font-mono text-[10px] transition-all duration-300"
             :class="{
               'border-lime/50 bg-lime/10 text-lime': statusOf(index) === 'done',
-              'border-ion bg-ion text-white shadow-[0_0_16px_rgba(124,92,255,0.6)]': statusOf(index) === 'active',
+              'border-ion bg-ion text-on-accent shadow-[0_0_16px_color-mix(in_srgb,var(--nx-ion)_60%,transparent)]': statusOf(index) === 'active',
               'border-rose/60 bg-rose/15 text-rose': statusOf(index) === 'failed',
               'border-amber/60 bg-amber/10 text-amber': statusOf(index) === 'compensated',
               'border-line text-faint': statusOf(index) === 'pending' || statusOf(index) === 'skipped',
@@ -222,7 +225,7 @@ onBeforeUnmount(clearTimers)
               size="xs"
               class="border border-ion/40 bg-ion/10 px-2 py-0.5 font-mono text-[9px] font-normal leading-[13.5px] text-ion-soft ring-0"
             >
-              执行中
+              {{ tr('执行中') }}
             </UBadge>
             <UBadge
               v-else-if="statusOf(index) === 'failed'"
@@ -231,7 +234,7 @@ onBeforeUnmount(clearTimers)
               size="xs"
               class="border border-rose/40 bg-rose/10 px-2 py-0.5 font-mono text-[9px] font-normal leading-[13.5px] text-rose ring-0"
             >
-              失败
+              {{ tr('失败') }}
             </UBadge>
             <UBadge
               v-else-if="statusOf(index) === 'compensated'"
@@ -240,7 +243,7 @@ onBeforeUnmount(clearTimers)
               size="xs"
               class="border border-amber/40 bg-amber/10 px-2 py-0.5 font-mono text-[9px] font-normal leading-[13.5px] text-amber ring-0"
             >
-              已补偿
+              {{ tr('已补偿') }}
             </UBadge>
           </div>
           <p class="mt-1 text-[12px] leading-relaxed text-mist">{{ step.forward }}</p>

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { tactics } from '~/data/ddd'
+import { tactics as rawTactics } from '~/data/ddd'
+
+const { tr, localize } = useContent()
+const tactics = localize(rawTactics)
 
 const tacticIcons = {
   box: 'i-lucide-box',
@@ -17,8 +20,8 @@ const tacticIcons = {
       <SectionHeading
         index="02.3"
         kicker="Tactical patterns"
-        title="六个构件，各司其职"
-        lead="战术模式不是清单，而是分工：谁负责身份、谁负责不可变、谁负责一致性、谁负责解耦。"
+        :title="tr('六个构件，各司其职')"
+        :lead="tr('战术模式不是清单，而是分工：谁负责身份、谁负责不可变、谁负责一致性、谁负责解耦。')"
       />
 
       <div class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -27,20 +30,20 @@ const tacticIcons = {
             <div class="flex items-center justify-between">
               <span
                 class="flex h-9 w-9 items-center justify-center rounded-lg border"
-                :style="{ borderColor: `${tactic.color}2b`, background: `${tactic.color}0f`, color: tactic.color }"
+                :style="{ borderColor: withAlpha(tactic.color, 17), background: withAlpha(tactic.color, 6), color: tactic.color }"
               >
                 <UIcon :name="tacticIcons[tactic.icon]" class="size-4" />
               </span>
-              <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-white/20">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="font-mono text-[9px] uppercase tracking-[0.14em] text-faint/70">{{ String(i + 1).padStart(2, '0') }}</span>
             </div>
             <h3 class="mt-4 font-display text-[16px] font-medium text-white/90">
               {{ tactic.name }}
-              <span class="ml-1.5 font-mono text-[9px] font-normal uppercase tracking-[0.12em] text-white/25">{{ tactic.en }}</span>
+              <span class="ml-1.5 font-mono text-[9px] font-normal uppercase tracking-[0.12em] text-faint">{{ tactic.en }}</span>
             </h3>
-            <p class="mt-2 text-[11.5px] leading-relaxed text-white/50">{{ tactic.when }}</p>
+            <p class="mt-2 text-[11.5px] leading-relaxed text-mist">{{ tactic.when }}</p>
             <div class="mt-3 border-t border-white/[0.06] pt-3">
-              <p class="font-mono text-[8.5px] uppercase tracking-[0.14em] text-rose/40">smell</p>
-              <p class="mt-1 text-[10.5px] leading-relaxed text-white/35">{{ tactic.smell }}</p>
+              <p class="font-mono text-[8.5px] uppercase tracking-[0.14em] text-rose">smell</p>
+              <p class="mt-1 text-[10.5px] leading-relaxed text-mist">{{ tactic.smell }}</p>
             </div>
           </UCard>
         </RevealOnScroll>

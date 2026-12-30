@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { categories, stackItems, type StackCategory } from '~/data/stack'
+import { categories as rawCategories, stackItems as rawStackItems, type StackCategory } from '~/data/stack'
 
 type FilterValue = 'all' | StackCategory
+
+const { tr, localize } = useContent()
+const categories = localize(rawCategories)
+const stackItems = localize(rawStackItems)
 
 const filter = ref<FilterValue>('all')
 
@@ -19,7 +23,7 @@ function countOf(id: StackCategory) {
 }
 
 const filterItems = computed<{ label: string; value: FilterValue }[]>(() => [
-  { label: '全部', value: 'all' },
+  { label: tr('全部'), value: 'all' },
   ...categories.map((category) => ({ label: category.label, value: category.id })),
 ])
 
@@ -29,6 +33,14 @@ function setFilter(value: unknown) {
   if (value === 'all' || (typeof value === 'string' && value in categoryById.value)) {
     filter.value = value as FilterValue
   }
+}
+
+function colorOf(category: StackCategory) {
+  return categoryById.value[category]?.color ?? 'var(--nx-slate)'
+}
+
+function hoverGradient(category: StackCategory) {
+  return 'linear-gradient(90deg, transparent, ' + withAlpha(colorOf(category), 53) + ', transparent)'
 }
 
 function dotColor(value: unknown) {
@@ -53,10 +65,10 @@ function countFor(value: unknown) {
           active-color="neutral"
           active-variant="ghost"
           size="sm"
-          aria-label="按分类筛选技术选型"
+          :aria-label="tr('按分类筛选技术选型')"
           class="flex flex-wrap gap-2"
           :ui="{
-            item: 'gap-0 rounded-full border border-line bg-transparent px-3.5 py-1.5 text-[12px] font-normal text-faint transition-all hover:border-white/20 hover:bg-transparent hover:text-mist active:bg-transparent aria-pressed:border-white/25 aria-pressed:bg-white/10 aria-pressed:text-white aria-pressed:hover:border-white/25 aria-pressed:hover:bg-white/10 aria-pressed:hover:text-white aria-pressed:active:bg-white/10',
+            item: 'gap-0 rounded-full border border-line bg-transparent px-3.5 py-1.5 text-[12px] font-normal text-mist transition-all hover:border-white/20 hover:bg-transparent hover:text-white active:bg-transparent aria-pressed:border-white/25 aria-pressed:bg-white/10! aria-pressed:text-white aria-pressed:hover:border-white/25 aria-pressed:hover:bg-white/10! aria-pressed:hover:text-white aria-pressed:active:bg-white/10!',
           }"
           @update:model-value="setFilter"
         >
@@ -68,10 +80,10 @@ function countFor(value: unknown) {
               :style="{ backgroundColor: dotColor(item.value) }"
             />
             {{ item.label }}
-            <span class="ml-1.5 font-mono text-[10px] text-faint">{{ countFor(item.value) }}</span>
+            <span class="ml-1.5 font-mono text-[10px]" :class="pressed ? 'text-white/70' : 'text-mist/90'">{{ countFor(item.value) }}</span>
           </template>
         </UToggleGroup>
-        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+        <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-mist/90">
           {{ filtered.length }} items
         </p>
       </div>
@@ -96,7 +108,7 @@ function countFor(value: unknown) {
               <div>
                 <UBadge color="neutral" variant="soft" size="sm"
                   class="flex w-fit bg-transparent p-0 text-[9px] font-normal leading-normal tracking-[0.2em]"
-                  :style="{ color: categoryById[item.category]?.color }">
+                  :style="{ color: colorOf(item.category) }">
                   {{ categoryById[item.category]?.en }}
                 </UBadge>
                 <h3 class="mt-1.5 text-[15px] font-medium text-white">{{ item.name }}</h3>
@@ -104,30 +116,30 @@ function countFor(value: unknown) {
               <UBadge color="neutral" variant="soft" size="sm"
                 class="shrink-0 rounded-full border bg-transparent px-2 py-0.5 text-[9px] font-normal leading-normal normal-case tracking-normal"
                 :style="{
-                  borderColor: `${categoryById[item.category]?.color}44`,
-                  color: categoryById[item.category]?.color,
+                  borderColor: withAlpha(colorOf(item.category), 27),
+                  color: colorOf(item.category),
                 }">
                 {{ item.version }}
               </UBadge>
             </div>
 
             <p class="mt-3 text-[12.5px] leading-relaxed text-mist">{{ item.role }}</p>
-            <p class="mt-3 border-t border-line/60 pt-3 text-[11.5px] leading-relaxed text-faint">{{ item.why }}</p>
+            <p class="mt-3 border-t border-line/60 pt-3 text-[11.5px] leading-relaxed text-mist/90">{{ item.why }}</p>
 
             <div class="mt-auto flex items-center justify-between pt-4">
               <UBadge v-if="item.tag" color="neutral" variant="soft" size="sm"
                 class="rounded border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[9px] font-normal leading-normal tracking-wider text-mist">
                 {{ item.tag }}
               </UBadge>
-              <span v-else class="font-mono text-[9px] text-faint/50">—</span>
-              <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-faint/60">
+              <span v-else class="font-mono text-[9px] text-faint">—</span>
+              <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-mist/90">
                 {{ categoryById[item.category]?.label }}
               </span>
             </div>
 
             <span
               class="pointer-events-none absolute inset-x-0 top-0 h-px opacity-0 transition-opacity group-hover:opacity-100"
-              :style="{ background: `linear-gradient(90deg, transparent, ${categoryById[item.category]?.color}88, transparent)` }" />
+              :style="{ background: hoverGradient(item.category) }" />
           </UCard>
         </Motion>
       </TransitionGroup>

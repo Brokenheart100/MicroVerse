@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { shippedCancelTestSnippet, testAnatomy } from '~/data/testing'
+import { shippedCancelTestSnippet as rawShippedCancelTestSnippet, testAnatomy as rawTestAnatomy } from '~/data/testing'
+
+const { tr, localize } = useContent()
+const localePath = useLocalePath()
+// C# 片段保留中文注释、不参与翻译；localize 只解析词典中存在的展示文案。
+const shippedCancelTestSnippet = localize(rawShippedCancelTestSnippet)
+const testAnatomy = localize(rawTestAnatomy)
 
 // 四步各配一个强调色：Arrange(ion) → Act(aqua) → Assert(lime) → Name(amber)。
 const stepTones = [
@@ -39,8 +45,8 @@ const tone = (index: number) => stepTones[index] ?? stepTones[0]
         <SectionHeading
           index="07.3"
           kicker="Anatomy of a test"
-          title="一个好测试，先失败，再说明为什么"
-          lead="测试不是给实现写注释，而是给行为写规格。看 OrderTests.cs 里最短的拒绝分支：Arrange 只搭必要状态，Act 只做一次状态迁移，Assert 同时验证结果、原因与最终状态。"
+          :title="tr('一个好测试，先失败，再说明为什么')"
+          :lead="tr('测试不是给实现写注释，而是给行为写规格。看 OrderTests.cs 里最短的拒绝分支：Arrange 只搭必要状态，Act 只做一次状态迁移，Assert 同时验证结果、原因与最终状态。')"
         />
       </RevealOnScroll>
 
@@ -48,7 +54,7 @@ const tone = (index: number) => stepTones[index] ?? stepTones[0]
         <div class="min-w-0">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0.5">
             <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-faint">Arrange · Act · Assert · Name</p>
-            <span class="hidden font-mono text-[9px] text-faint/60 sm:inline">one behavior, four steps</span>
+            <span class="hidden font-mono text-[9px] text-faint/80 sm:inline">one behavior, four steps</span>
           </div>
 
           <div class="space-y-3">
@@ -71,11 +77,11 @@ const tone = (index: number) => stepTones[index] ?? stepTones[0]
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                       <span class="font-mono text-[10.5px] uppercase tracking-[0.2em]" :class="tone(i).label">{{ step.label }}</span>
-                      <span class="text-[11.5px] text-white/35">{{ step.en }}</span>
-                      <UIcon name="i-lucide-corner-down-right" class="ml-auto size-3.5 shrink-0 self-center text-white/15 transition-colors duration-300 group-hover:text-white/35" />
+                      <span class="text-[11.5px] text-faint">{{ step.en }}</span>
+                      <UIcon name="i-lucide-corner-down-right" class="ml-auto size-3.5 shrink-0 self-center text-faint/50 transition-colors duration-300 group-hover:text-faint" />
                     </div>
                     <h3 class="mt-1.5 font-display text-[15.5px] font-medium leading-snug text-white/90 sm:text-base">{{ step.title }}</h3>
-                    <p class="mt-2 text-[12.5px] leading-relaxed text-white/45">{{ step.detail }}</p>
+                    <p class="mt-2 text-[12.5px] leading-relaxed text-mist">{{ step.detail }}</p>
                   </div>
                 </div>
               </UCard>
@@ -86,7 +92,7 @@ const tone = (index: number) => stepTones[index] ?? stepTones[0]
         <RevealOnScroll class="min-w-0" :delay="0.1">
           <div class="mb-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <p class="font-mono text-[9px] uppercase tracking-[0.2em] text-faint">Canonical test slice · [Fact]</p>
-            <span class="hidden font-mono text-[9px] text-faint/60 sm:inline">OrderTests · shipped → cancel</span>
+            <span class="hidden font-mono text-[9px] text-faint/80 sm:inline">OrderTests · shipped → cancel</span>
           </div>
 
           <CodeBlock
@@ -95,28 +101,26 @@ const tone = (index: number) => stepTones[index] ?? stepTones[0]
             :max-height="460"
           />
 
-          <div class="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.015] p-4 sm:p-5">
+          <div class="mt-4 rounded-2xl border border-line bg-white/[0.015] p-4 sm:p-5">
             <div class="flex items-start gap-3">
               <span class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border border-aqua/20 bg-aqua/[0.07] text-aqua">
                 <UIcon name="i-lucide-badge-info" class="size-3.5" />
               </span>
               <div class="min-w-0">
-                <h3 class="font-display text-[15px] font-medium text-white/90">为什么先断言 IsFailure，再断言 Error？</h3>
-                <p class="mt-1.5 text-[12px] leading-relaxed text-white/45">
-                  三条断言各锁一件事：<code class="font-mono text-[11px] text-lime/80">IsFailure</code> 确认被拒绝，<code class="font-mono text-[11px] text-aqua/80">Error</code> 确认理由是 <code class="font-mono text-[11px] text-aqua/80">CannotCancel</code>，<code class="font-mono text-[11px] text-lime/80">Status</code> 确认聚合仍是 Shipped。规则失守先撞上第一条，错误映射错了才轮到第二条——失败时第一行就指出哪层规格先失守。
-                </p>
+                <h3 class="font-display text-[15px] font-medium text-white/90">{{ tr('为什么先断言 IsFailure，再断言 Error？') }}</h3>
+                <p class="mt-1.5 text-[12px] leading-relaxed text-mist">{{ tr('三条断言各锁一件事：') }}<code class="font-mono text-[11px] text-lime">IsFailure</code>{{ tr('确认被拒绝，') }}<code class="font-mono text-[11px] text-aqua">Error</code>{{ tr('确认理由是') }}<code class="font-mono text-[11px] text-aqua">CannotCancel</code>{{ tr('，') }}<code class="font-mono text-[11px] text-lime">Status</code>{{ tr('确认聚合仍是 Shipped。规则失守先撞上第一条，错误映射错了才轮到第二条——失败时第一行就指出哪层规格先失守。') }}</p>
               </div>
             </div>
 
-            <div class="mt-4 overflow-hidden rounded-xl border border-rose/15 bg-rose/[0.035]">
-              <div class="flex items-center justify-between gap-3 border-b border-rose/10 px-3.5 py-2">
-                <span class="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-rose/60">
+            <div class="mt-4 overflow-hidden rounded-xl border border-rose/20 bg-rose/[0.045]">
+              <div class="flex items-center justify-between gap-3 border-b border-rose/15 px-3.5 py-2">
+                <span class="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-rose/80">
                   <UIcon name="i-lucide-triangle-alert" class="size-3" />
-                  Shouldly · 失败输出
+                  {{ tr('Shouldly · 失败输出') }}
                 </span>
-                <UBadge color="error" variant="subtle" size="xs">示意</UBadge>
+                <UBadge color="error" variant="subtle" size="xs" class="border border-rose/25 bg-rose/10 text-rose ring-0">{{ tr('示意') }}</UBadge>
               </div>
-              <pre class="overflow-x-auto px-3.5 py-2.5 font-mono text-[10.5px] leading-[1.75] text-rose/80"><code>FAIL  Cancel_after_shipped_is_rejected
+              <pre class="overflow-x-auto px-3.5 py-2.5 font-mono text-[10.5px] leading-[1.75] text-rose"><code>FAIL  Cancel_after_shipped_is_rejected
   result.IsFailure
     should be True, but was False</code></pre>
             </div>
@@ -127,17 +131,17 @@ const tone = (index: number) => stepTones[index] ?? stepTones[0]
       <RevealOnScroll :delay="0.12">
         <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-5">
           <p class="flex items-start gap-2 text-[12px] leading-relaxed text-faint">
-            <UIcon name="i-lucide-flask-conical" class="mt-0.5 size-3.5 shrink-0 text-aqua/70" />
-            <span>这里只解剖最短的拒绝分支；完整测试见下一节样例与 <code class="font-mono text-[11px] text-aqua/80">/code</code> 规范源。</span>
+            <UIcon name="i-lucide-flask-conical" class="mt-0.5 size-3.5 shrink-0 text-aqua/80" />
+            <span>{{ tr('这里只解剖最短的拒绝分支；完整测试见下一节样例与') }}<code class="font-mono text-[11px] text-aqua">/code</code>{{ tr('规范源。') }}</span>
           </p>
           <UButton
-            to="/code"
+            :to="localePath('/code')"
             color="neutral"
             variant="ghost"
             size="sm"
             trailing-icon="i-lucide-arrow-right"
-            label="打开 /code 规范源"
-            class="px-0 text-[12.5px] text-white/55 hover:bg-transparent hover:text-white"
+            :label="tr('打开 /code 规范源')"
+            class="px-0 text-[12.5px] text-mist hover:bg-transparent hover:text-white"
           />
         </div>
       </RevealOnScroll>

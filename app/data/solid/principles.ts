@@ -1,0 +1,161 @@
+import { srpSnippet, ocpSnippet, lspSnippet } from './snippets-core'
+import { ispSnippet, dipSnippet } from './snippets-ports'
+import type { Principle, PrincipleChainLink } from './types'
+
+/** Five principles. Code slices live in snippets-core.ts / snippets-ports.ts. */
+export const principles: Principle[] = [
+  {
+    id: "srp",
+    letter: "S",
+    index: "01",
+    name: "单一职责原则",
+    en: "Single Responsibility Principle",
+    color: "var(--nx-violet)",
+    tagline: "一个类只有一个被业务触发的改变理由：Order 只守聚合不变式，不替读模型、HTTP 或持久化操心。",
+    question: "如果订单详情页要加一个展示字段，或者要换一种读库，这个类会被迫改动吗？只要有一个答案是“会”，它就不止一个职责。",
+    smell: [
+      "Order 里冒出 ToDto()、SendEmail() 或 SaveToDatabase()：领域对象开始认识展示与基础设施。",
+      "一个方法同时校验库存、计算折扣、写库并发送通知，测试前要先准备好五种协作者。",
+      "改报表字段却让下单逻辑回归：同一个文件被不同角色、为不同原因反复打开。",
+    ],
+    refactor: [
+      "让 Order 只保留状态与不变式：Place / AddLine / Confirm / MarkPaid / Cancel 统一返回 Result，不碰 I/O。",
+      "把读侧查询移到 GetOrderHandler：一条 SQL 直接投影成 OrderDetails，不加载聚合，也不经过写侧仓储。",
+    ],
+    ordering: "Order 聚合只回答「这笔订单此刻能否变成那个状态」；GetOrderHandler 绕过聚合，直接查 ordering.order_details。两者因不同原因、在不同时间变化，所以分属两个类。",
+    takeaway: "职责不是「做多少事」，而是「谁、因为什么原因要求你改」。一个改变理由，一个归属。",
+    filename: "Order.cs + GetOrderHandler.cs",
+    code: srpSnippet,
+  },
+  {
+    id: "ocp",
+    letter: "O",
+    index: "02",
+    name: "开闭原则",
+    en: "Open/Closed Principle",
+    color: "var(--nx-cyan)",
+    tagline: "对扩展开放，对修改关闭：新增支付渠道或折扣规则时，只追加实现并改组合根绑定，用例一行不改。",
+    question: "当业务要接入一家新支付、上线一条新折扣时，需要打开 PlaceOrderHandler 或 PayOrderHandler 加 if / switch 吗？",
+    smell: [
+      "用例里出现 switch (channel) 或按支付方式分支的 if，每接一家渠道都要重写支付流程并回归全部路径。",
+      "折扣规则堆成嵌套条件，新增「满减 + 会员」组合时，旧规则的行为被顺手改坏。",
+      "枚举值越加越长，每个消费者都要补一个 case，编译器不会提醒漏掉哪个分支。",
+    ],
+    refactor: [
+      "把变化点提炼成端口：IPaymentGateway 只负责扣款，IDiscountPolicy 只回答报价；用例只依赖这两个抽象。",
+      "把选择逻辑推到组合根：Program.cs 按配置注册 StripeGateway 或 AdyenGateway、按活动注册折扣策略；新增能力 = 新增类 + 新注册，PlaceOrderHandler 与 PayOrderHandler 都不动。",
+    ],
+    ordering: "PlaceOrderHandler 只创建 Draft 订单并保存幂等结果，从不认识支付渠道或折扣规则；支付用例 PayOrderHandler 依赖 IPaymentGateway 与 IDiscountPolicy。新增 Stripe / Adyen 或一条折扣规则，只发生在 Infrastructure 的新类与 Program.cs 的绑定处。",
+    takeaway: "开闭不是预言未来，而是把「已经看到的变化方向」变成一条可以追加代码的扩展轴。",
+    filename: "PlaceOrderHandler.cs (unchanged) + PayOrderHandler.cs + ports",
+    code: ocpSnippet,
+  },
+  {
+    id: "lsp",
+    letter: "L",
+    index: "03",
+    name: "里氏替换原则",
+    en: "Liskov Substitution Principle",
+    color: "var(--nx-lime)",
+    tagline: "子类型必须能替换父类型而不破坏契约：端口的所有实现——真实适配器与测试 fake——对同一输入给出同样的结果语义。",
+    question: "把 IOrderRepository、IPaymentGateway 或 IClock 换成 fake 或另一家适配器，调用方需要加 if、try/catch 或看实现类型才知道它能不能用吗？",
+    smell: [
+      "某个 IPaymentGateway 实现在 RefundAsync 里直接抛 NotSupportedException，调用方只好按实现类型特判。",
+      "fake 对非法输入宽松放行，真实适配器却返回失败；用例测试全绿，上线后在端口边界炸开。",
+      "用继承复用代码：RefundOnlyGateway : StripeGateway 覆盖 CaptureAsync 改成抛异常，父类的承诺被悄悄撕毁。",
+    ],
+    refactor: [
+      "把契约写成可执行的期望：同一组契约测试跑遍 fake 与每个真实适配器；不支持的能力不要声明在接口里，或拆到更小的端口。",
+      "用组合代替继承复用：把签名、重试、HTTP 调用抽成私有协作者；Money 这类值对象保持不可变，运算返回新值，不暴露可变继承点。",
+    ],
+    ordering: "StripeGateway、AdyenGateway 与测试里的 fake 实现同一个 IPaymentGateway：捕获与退款都返回 Result。PlaceOrderHandlerTests 的 FixedClock 与 OrderTests 的 FakeClock 对 IClock.UtcNow 的承诺和真实时钟一致，所以用例可以放心替换时间。",
+    takeaway: "替换成立的前提不是签名相同，而是契约相同：同样的前置条件、结果语义与失败方式。",
+    filename: "IPaymentGateway.cs + StripeGateway.cs + PaymentGatewayContractTests.cs",
+    code: lspSnippet,
+  },
+  {
+    id: "isp",
+    letter: "I",
+    index: "04",
+    name: "接口隔离原则",
+    en: "Interface Segregation Principle",
+    color: "var(--nx-amber)",
+    tagline: "客户端只应依赖它真正使用的方法：把胖接口拆成按调用方分组的小端口，调用方与 fake 都不必为用不到的能力买单。",
+    question: "PlaceOrderHandler 或它的测试 fake，是否被迫实现一堆自己从不调用的方法？",
+    smell: [
+      "一个 IOrderService 塞下读取、写入、支付、库存、通知、报表；每个调用方都依赖了它用不到的一半方法。",
+      "测试里的 fake 为了满足编译器，写出十几个 throw new NotImplementedException()，真正的断言被淹没。",
+      "给胖接口加一个方法，所有实现与 fake 同时编译失败，哪怕只有一个调用方需要它。",
+    ],
+    refactor: [
+      "按调用方切分端口：IOrderRepository 给聚合读写，ICatalogSnapshotReader 给下单快照，IIdempotencyStore 给幂等重放，IClock 给时间。",
+      "每个 Handler 只注入自己用到的端口：PlaceOrderHandler 需要几个小协作者，测试就只 fake 这几个，每个 fake 只实现被调用的方法。",
+    ],
+    ordering: "PlaceOrderHandler.Handle 只接收 IOrderRepository、ICatalogSnapshotReader、IIdempotencyStore、IClock 与 CancellationToken；PlaceOrderHandlerTests 的 fake 只实现这几个契约。没有任何一个 Handler 需要认识整个 IOrderService。",
+    takeaway: "接口的大小由调用方决定，而不是由实现方拥有多少能力决定。",
+    filename: "IOrderService.cs (before) + Abstractions/*.cs (after)",
+    code: ispSnippet,
+  },
+  {
+    id: "dip",
+    letter: "D",
+    index: "05",
+    name: "依赖倒置原则",
+    en: "Dependency Inversion Principle",
+    color: "var(--nx-rose)",
+    tagline: "高层策略不依赖低层细节，两者都依赖抽象；抽象由内层用例拥有，而不是被数据库、SDK 或时钟牵着走。",
+    question: "Application 里有没有直接出现 DbContext、StripeClient、DateTimeOffset.UtcNow 或 HttpClient？Domain 是否零技术依赖？",
+    smell: [
+      "Domain 或 Application 文件顶部出现 using Microsoft.EntityFrameworkCore、Stripe 或 System.Net.Http；换驱动就要改业务代码。",
+      "用例直接调用 DateTimeOffset.UtcNow 或 new StripeClient(...)，测试被真实时间与网络绑死，只能靠 Thread.Sleep 碰运气。",
+      "Program.cs 之外的地方也在 new 具体实现，或者测试为了跑通一个 Handler 启动整个 DI 容器与数据库。",
+    ],
+    refactor: [
+      "由内层声明端口：Order 只认识 IClock，Application 只声明 IOrderRepository、ICatalogSnapshotReader、IIdempotencyStore、IPaymentGateway 等接口。",
+      "Infrastructure 实现端口，Api/Program.cs 作为组合根把抽象绑定到具体；测试用 FakeClock、FakeCatalogSnapshotReader 等 fake 在端口边界替换。",
+    ],
+    ordering: "IOrderRepository 与 IUnitOfWork 由 Domain 声明，ICatalogSnapshotReader、IIdempotencyStore、IPaymentGateway 由 Application 声明；EfOrderRepository、StripeGateway 与系统时钟在 Infrastructure 实现；Program.cs 与 AddOrderingInfrastructure 负责绑定。IClock 注入让订单测试固定时间（OrderTests 的 FakeClock、PlaceOrderHandlerTests 的 FixedClock），不需要 Thread.Sleep。",
+    takeaway: "依赖倒置不是「面向接口编程」的口号：谁定义接口、谁拥有抽象，决定了变化来时谁被迫改。",
+    filename: "Program.cs + DependencyInjection.cs + Order.cs",
+    code: dipSnippet,
+  },
+]
+
+/** SRP → OCP → LSP/ISP → DIP: how the five principles hand work to each other. */
+export const principleChain: PrincipleChainLink[] = [
+  {
+    id: "srp",
+    letter: "S",
+    color: "var(--nx-violet)",
+    role: "划清变化边界",
+    note: "把「为什么变」分开：Order 只守不变式，GetOrderHandler 只做投影，PlaceOrderHandler 只编排用例。",
+  },
+  {
+    id: "ocp",
+    letter: "O",
+    color: "var(--nx-cyan)",
+    role: "预留扩展点",
+    note: "边界清楚后，只在已经出现的变化方向留门：IPaymentGateway 接渠道，IDiscountPolicy 接折扣。",
+  },
+  {
+    id: "lsp",
+    letter: "L",
+    color: "var(--nx-lime)",
+    role: "守住替换契约",
+    note: "同一端口的不同实现必须能互相替换：Stripe、Adyen 与测试 fake 返回同一种 Result，不抛意外异常。",
+  },
+  {
+    id: "isp",
+    letter: "I",
+    color: "var(--nx-amber)",
+    role: "收窄调用端口",
+    note: "按调用方需要切小契约：IOrderRepository、ICatalogSnapshotReader、IIdempotencyStore、IUnitOfWork、IClock 各管一件事。",
+  },
+  {
+    id: "dip",
+    letter: "D",
+    color: "var(--nx-rose)",
+    role: "指向抽象",
+    note: "端口与契约由内层定义，Infrastructure 实现，Program.cs 绑定；所有依赖最终指向抽象。",
+  },
+]

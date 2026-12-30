@@ -1,0 +1,88 @@
+{
+  "nav": {
+    "architecture": {
+      "label": "Architecture",
+      "en": "Architecture"
+    },
+    "ddd": {
+      "label": "Domain",
+      "en": "Domain"
+    },
+    "cqrs": {
+      "label": "CQRS",
+      "en": "CQRS"
+    },
+    "distributed": {
+      "label": "Distributed",
+      "en": "Distributed"
+    },
+    "stack": {
+      "label": "Stack",
+      "en": "Stack"
+    },
+    "code": {
+      "label": "Code",
+      "en": "Code"
+    },
+    "testing": {
+      "label": "Testing",
+      "en": "Testing"
+    },
+    "solid": {
+      "label": "SOLID",
+      "en": "SOLID"
+    }
+  },
+  "chrome": {
+    "skipToMain": "Skip to main content",
+    "mainNav": "Main navigation",
+    "mobileNav": "Mobile primary navigation",
+    "logoAria": "NEXUS home",
+    "browseCode": "Browse code",
+    "browseCodeFull": "Browse C# source",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "slideoverTitle": "Chapters",
+    "slideoverDescription": "NEXUS · .NET Microservices Architecture Atlas",
+    "prevChapter": "Previous",
+    "nextChapter": "Next",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "copyTooltip": "Copy code",
+    "copiedTooltip": "Copied to clipboard",
+    "copiedTitle": "Code copied",
+    "prevFile": "Previous file",
+    "nextFile": "Next file",
+    "returnToSystem": "Back to the system",
+    "backHome": "Go to home",
+    "backPrev": "Go back",
+    "exceptionDetail": "Exception detail",
+    "dependencyChain": "Dependency chain",
+    "chooseEntry": "Choose another entry point",
+    "lightMode": "Light mode",
+    "darkMode": "Dark mode",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode",
+    "switchLanguage": "Switch language",
+    "languageShort": "EN",
+    "languageChinese": "中文",
+    "themeGroup": "Appearance"
+  },
+  "footer": {
+    "tagline": {
+      "lead": "NEXUS is an",
+      "strong": "interactive architecture atlas",
+      "rest": ": animations, source code and decision records that make Clean Architecture, DDD, CQRS and Dependency Inversion tangible in a distributed .NET system."
+    },
+    "chapters": "Chapters",
+    "extended": "Further reading",
+    "links": {
+      "microservices": ".NET microservices guide",
+      "cqrs": "Fowler · CQRS",
+      "aspire": ".NET Aspire",
+      "codeIndex": "Source index"
+    },
+    "copyright": "© {year} NEXUS ARCHITECTURE LAB · Architecture showcase",
+    "top": "Top"
+  }
+}

@@ -1,4 +1,4 @@
-export type NavKey = 'architecture' | 'ddd' | 'cqrs' | 'distributed' | 'stack' | 'code' | 'testing'
+export type NavKey = 'architecture' | 'ddd' | 'cqrs' | 'distributed' | 'stack' | 'code' | 'testing' | 'solid'
 
 export interface NavItem {
   key: NavKey
@@ -12,7 +12,7 @@ export interface ResolvedNavItem extends NavItem {
 }
 
 /**
- * Route table for the seven chapters. Labels live only in i18n/locales/zh-CN.json
+ * Route table for the eight chapters. Labels live only in i18n/locales/*.json
  * and are resolved through useSiteNav(); adding a route without its nav keys
  * fails tests/unit/i18n.spec.ts.
  */
@@ -24,4 +24,5 @@ export const siteNav: NavItem[] = [
   { key: 'stack', to: '/stack', index: '05' },
   { key: 'code', to: '/code', index: '06' },
   { key: 'testing', to: '/testing', index: '07' },
+  { key: 'solid', to: '/solid', index: '08' },
 ]

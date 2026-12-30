@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { asyncPoints, syncPoints } from '~/data/distributed'
+import { asyncPoints as rawAsyncPoints, syncPoints as rawSyncPoints } from '~/data/distributed'
+
+const { tr, localize } = useContent()
+const asyncPoints = localize(rawAsyncPoints)
+const syncPoints = localize(rawSyncPoints)
 </script>
 
 <template>
@@ -7,8 +11,8 @@ import { asyncPoints, syncPoints } from '~/data/distributed'
     <RevealOnScroll>
       <SectionHeading
         kicker="Topology"
-        title="先画边界，再画箭头"
-        lead="箭头不是依赖装饰：每一条都代表一个会超时、会失败、需要被观测的远程调用。"
+        :title="tr('先画边界，再画箭头')"
+        :lead="tr('箭头不是依赖装饰：每一条都代表一个会超时、会失败、需要被观测的远程调用。')"
         index="4.1"
       />
     </RevealOnScroll>
@@ -23,7 +27,7 @@ import { asyncPoints, syncPoints } from '~/data/distributed'
         <UCard class="h-full" :ui="{ body: 'p-6 sm:p-6' }">
           <div class="flex items-center gap-2">
             <UIcon name="i-lucide-timer" class="size-4 text-aqua" />
-            <h3 class="font-display text-lg text-white">同步：简单，但耦合时间</h3>
+            <h3 class="font-display text-lg text-white">{{ tr('同步：简单，但耦合时间') }}</h3>
           </div>
           <ul class="mt-4 space-y-2.5">
             <li v-for="point in syncPoints" :key="point" class="flex gap-3 text-[13px] text-mist">
@@ -32,7 +36,7 @@ import { asyncPoints, syncPoints } from '~/data/distributed'
             </li>
           </ul>
           <p class="mt-5 border-t border-line/60 pt-4 text-[12px] leading-relaxed text-faint">
-            同步链路的可用性是乘法：99.9% × 99.9% × 99.9% ≈ 99.7%。每多一跳，预算就少一截。
+            {{ tr('同步链路的可用性是乘法：99.9% × 99.9% × 99.9% ≈ 99.7%。每多一跳，预算就少一截。') }}
           </p>
         </UCard>
       </RevealOnScroll>
@@ -41,7 +45,7 @@ import { asyncPoints, syncPoints } from '~/data/distributed'
         <UCard class="h-full" :ui="{ body: 'p-6 sm:p-6' }">
           <div class="flex items-center gap-2">
             <UIcon name="i-lucide-refresh-cw" class="size-4 text-ion-soft" />
-            <h3 class="font-display text-lg text-white">异步：解耦，但需要收敛</h3>
+            <h3 class="font-display text-lg text-white">{{ tr('异步：解耦，但需要收敛') }}</h3>
           </div>
           <ul class="mt-4 space-y-2.5">
             <li v-for="point in asyncPoints" :key="point" class="flex gap-3 text-[13px] text-mist">
@@ -50,7 +54,7 @@ import { asyncPoints, syncPoints } from '~/data/distributed'
             </li>
           </ul>
           <p class="mt-5 border-t border-line/60 pt-4 text-[12px] leading-relaxed text-faint">
-            异步不会消灭失败，只会把失败推迟。必须有重试、死信队列、幂等消费者与可观测的积压。
+            {{ tr('异步不会消灭失败，只会把失败推迟。必须有重试、死信队列、幂等消费者与可观测的积压。') }}
           </p>
         </UCard>
       </RevealOnScroll>

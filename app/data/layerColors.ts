@@ -1,10 +1,10 @@
 /** Single source of truth for layer colors shared by /architecture, /code and the blueprint. */
 export const layerColors = {
-  domain: '#d4ff6b',
-  application: '#a78bfa',
-  infrastructure: '#22d3ee',
-  presentation: '#ffb86b',
-  shared: '#c4b5fd',
-  tests: '#ff7a9c',
-  platform: '#9aa1b9',
+  domain: 'var(--nx-lime)',
+  application: 'var(--nx-violet)',
+  infrastructure: 'var(--nx-cyan)',
+  presentation: 'var(--nx-amber)',
+  shared: 'var(--nx-lavender)',
+  tests: 'var(--nx-rose)',
+  platform: 'var(--nx-slate)',
 } as const

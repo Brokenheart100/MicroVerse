@@ -13,7 +13,7 @@ export const contexts: BoundedContext[] = [
     language: 'User · Tenant · Scope · Session',
     integration: 'OHS / PL —— 发布 JWT 与 UserId，其他上下文只消费标识，不反向依赖。',
     owns: ['users', 'tenants', 'clients'],
-    color: '#a78bfa',
+    color: 'var(--nx-violet)',
   },
   {
     id: 'catalog',
@@ -27,7 +27,7 @@ export const contexts: BoundedContext[] = [
     language: 'Product · Sku · PriceBook · Listing',
     integration: 'ACL —— Ordering 通过防腐层把商品 DTO 翻译成自己的 ProductSnapshot。',
     owns: ['products', 'skus', 'price_books'],
-    color: '#22d3ee',
+    color: 'var(--nx-cyan)',
   },
   {
     id: 'ordering',
@@ -41,7 +41,7 @@ export const contexts: BoundedContext[] = [
     language: 'Order · OrderLine · Money · OrderStatus · PlaceOrder',
     integration: '作为下游订阅 Catalog 快照；作为上游向 Inventory / Payment / Shipping 发命令，向 Notification 发事件。',
     owns: ['orders', 'order_lines', 'outbox', 'sagas'],
-    color: '#d4ff6b',
+    color: 'var(--nx-lime)',
   },
   {
     id: 'inventory',
@@ -55,7 +55,7 @@ export const contexts: BoundedContext[] = [
     language: 'StockItem · Reservation · Quantity · Warehouse',
     integration: 'Customer / Supplier —— Ordering 发 ReserveStock，Inventory 回 StockReserved / StockRejected。',
     owns: ['stock_items', 'reservations'],
-    color: '#ffb86b',
+    color: 'var(--nx-amber)',
   },
   {
     id: 'payment',
@@ -69,7 +69,7 @@ export const contexts: BoundedContext[] = [
     language: 'PaymentIntent · Capture · Refund · Provider',
     integration: 'Customer / Supplier —— 订单创建支付意图，支付回调转为领域事件再通知 Ordering。',
     owns: ['payment_intents', 'refunds'],
-    color: '#ff7a9c',
+    color: 'var(--nx-rose)',
   },
   {
     id: 'shipping',
@@ -83,7 +83,7 @@ export const contexts: BoundedContext[] = [
     language: 'Shipment · Carrier · TrackingNumber · Route',
     integration: 'Customer / Supplier —— 订阅 OrderPaid，回发 ShipmentDispatched / Delivered。',
     owns: ['shipments', 'tracking_events'],
-    color: '#8ab4ff',
+    color: 'var(--nx-blue)',
   },
   {
     id: 'notification',
@@ -97,7 +97,7 @@ export const contexts: BoundedContext[] = [
     language: 'Template · Channel · Delivery · Preference',
     integration: 'Published Language —— 订阅集成事件，按自己的模板渲染，失败只影响通知。',
     owns: ['templates', 'deliveries'],
-    color: '#c4b5fd',
+    color: 'var(--nx-lavender)',
   },
 ]
 

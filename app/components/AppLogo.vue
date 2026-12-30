@@ -1,4 +1,7 @@
 <script setup lang="ts">
+const localePath = useLocalePath()
+const homePath = computed(() => localePath('/'))
+
 withDefaults(
   defineProps<{
     size?: 'sm' | 'md'
@@ -8,7 +11,7 @@ withDefaults(
 </script>
 
 <template>
-  <NuxtLink to="/" class="group inline-flex items-center gap-2.5" :aria-label="$t('chrome.logoAria')">
+  <NuxtLink :to="homePath" class="group inline-flex items-center gap-2.5" :aria-label="$t('chrome.logoAria')">
     <span class="relative grid place-items-center">
       <span
         class="absolute inset-0 rounded-xl bg-ion/40 blur-md transition-opacity duration-500 group-hover:opacity-100"

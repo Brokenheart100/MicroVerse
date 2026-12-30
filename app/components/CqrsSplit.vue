@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { readConcerns, writeConcerns } from '~/data/cqrs'
+import { readConcerns as rawReadConcerns, writeConcerns as rawWriteConcerns } from '~/data/cqrs'
+
+const { tr, localize } = useContent()
+const readConcerns = localize(rawReadConcerns)
+const writeConcerns = localize(rawWriteConcerns)
 </script>
 
 <template>
@@ -12,10 +16,10 @@ import { readConcerns, writeConcerns } from '~/data/cqrs'
             <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">commands</span>
           </div>
           <h2 class="mt-6 font-display text-2xl font-medium tracking-tight text-white sm:text-3xl">
-            为正确性而设计
+            {{ tr('为正确性而设计') }}
           </h2>
           <p class="mt-3 text-sm leading-relaxed text-mist">
-            一个命令要么完整成功，要么完全不发生。写模型只回答一个问题：这次状态改变是否合法？
+            {{ tr('一个命令要么完整成功，要么完全不发生。写模型只回答一个问题：这次状态改变是否合法？') }}
           </p>
           <ul class="mt-6 space-y-3">
             <li v-for="item in writeConcerns" :key="item" class="flex items-start gap-3 text-sm text-mist">
@@ -40,10 +44,10 @@ import { readConcerns, writeConcerns } from '~/data/cqrs'
             <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">queries</span>
           </div>
           <h2 class="mt-6 font-display text-2xl font-medium tracking-tight text-white sm:text-3xl">
-            为形状而设计
+            {{ tr('为形状而设计') }}
           </h2>
           <p class="mt-3 text-sm leading-relaxed text-mist">
-            查询不是“加载聚合再挑字段”。它直接读一张为界面准备好的表，一条 SQL 返回整个页面所需的数据。
+            {{ tr('查询不是“加载聚合再挑字段”。它直接读一张为界面准备好的表，一条 SQL 返回整个页面所需的数据。') }}
           </p>
           <ul class="mt-6 space-y-3">
             <li v-for="item in readConcerns" :key="item" class="flex items-start gap-3 text-sm text-mist">
@@ -64,7 +68,7 @@ import { readConcerns, writeConcerns } from '~/data/cqrs'
 
     <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-line/80 px-5 py-4">
       <p class="text-sm text-faint">
-        <span class="text-mist">同一个真相：</span>写侧产生事件，读侧消费事件。两侧不共享表，也不共享事务。
+        <span class="text-mist">{{ tr('同一个真相：') }}</span>{{ tr('写侧产生事件，读侧消费事件。两侧不共享表，也不共享事务。') }}
       </p>
       <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-faint">
         <UIcon name="i-lucide-database" class="size-3.5 text-ion-soft" />

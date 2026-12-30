@@ -79,9 +79,11 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
+  <!-- Code stays on an obsidian surface in both themes; the nested `.dark` class re-arms
+       dark tokens and Nuxt UI styles for the header controls inside this island. -->
   <div
     data-code-window
-    class="group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#0b0d16] to-[#070810] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_40px_100px_-50px_rgba(0,0,0,1)]"
+    class="dark group relative overflow-hidden rounded-2xl border border-white/[0.09] bg-gradient-to-b from-[#0b0d16] to-[#070810] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_40px_100px_-50px_rgba(0,0,0,1)]"
   >
     <div v-if="showHeader" class="flex items-center gap-3 border-b border-white/[0.07] bg-white/[0.02] px-4 py-2.5">
       <div class="flex gap-1.5">

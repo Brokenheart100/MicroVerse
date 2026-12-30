@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { reasons } from '~/data/stack'
+import { reasons as rawReasons } from '~/data/stack'
+
+const { tr, localize } = useContent()
+const reasons = localize(rawReasons)
 </script>
 
 <template>
   <section class="shell pb-16">
     <RevealOnScroll>
-      <SectionHeading kicker="Why .NET" title="为什么是这套运行时" lead="不是因为熟悉，而是它同时满足四个约束：性能、领域表达、工具一致性、云原生交付。"
+      <SectionHeading kicker="Why .NET" :title="tr('为什么是这套运行时')" :lead="tr('不是因为熟悉，而是它同时满足四个约束：性能、领域表达、工具一致性、云原生交付。')"
         index="5.1" />
     </RevealOnScroll>
 
@@ -21,7 +24,7 @@ import { reasons } from '~/data/stack'
             </UBadge>
           </div>
           <h3 class="mt-4 font-display text-lg text-white">{{ reason.title }}</h3>
-          <p class="mt-2 text-[12.5px] leading-relaxed text-faint">{{ reason.detail }}</p>
+          <p class="mt-2 text-[12.5px] leading-relaxed text-mist/90">{{ reason.detail }}</p>
         </UCard>
       </RevealOnScroll>
     </div>

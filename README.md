@@ -4,7 +4,7 @@
 
 > **整洁架构** 划清依赖方向 · **DDD** 划定业务边界 · **CQRS** 分离读写模型 · **依赖倒置** 让核心不依赖基础设施。
 
-围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表，再沿一条 **C# 标准测试流程**走到可合并的绿灯。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4** 构建，并保留 obsidian / ion / aqua 的 NEXUS 主题。
+围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表，再沿一条 **C# 标准测试流程**走到可合并的绿灯，最后用 **SOLID 原则**把类与模块的设计纪律落到下单链路里。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4** 构建，提供 **obsidian 深色 / 暖纸浅色**双主题，以及 **简体中文 `/` + English `/en/*`** 双语内容。
 
 ---
 
@@ -46,9 +46,10 @@ pnpm test:e2e     # 只跑 tests/e2e（Chrome channel，不用 Edge）
 | `/stack` | 05 技术栈 | 30 个 .NET 生态选型，可按 8 个类别筛选、12 行版本基线、5 个被拒绝的流行选择、10 条不可妥协的规则 |
 | `/code` | 06 代码 | 20 个 C# 源文件的浏览器：按层 / 项目分组、阅读路径、上下篇切换、代码高亮与一键复制 |
 | `/testing` | 07 测试 | **C# 标准测试流程**：三个反馈环、四层测试、五道门交互播放器（可注入领域 / 编排 / 依赖 / 事务回归）、AAA 测试解剖、5 段规范测试源码、CI 门禁与 6 个反模式 |
+| `/solid` | 08 SOLID | SOLID 五原则交互探索器、四类变化场景与 Ordering 落点、SOLID / Clean Architecture / DDD 的边界、6 个反模式 |
 | `*` | 404 | 自定义错误页：依赖链断裂视觉、异常详情、回到系统 |
 
-每个章节底部都有上一章 / 下一章导航，顶部进度条与共享布局动画贯穿全站。
+每个章节底部都有上一章 / 下一章导航，顶部进度条与共享布局动画贯穿全站。所有章节都有对应的英文静态路由（`/en`、`/en/architecture` … `/en/solid`）；Header 右侧提供**深浅主题切换**与**语言切换**，主题选择持久化到 `localStorage`。
 
 ---
 
@@ -181,8 +182,19 @@ POST /orders
 
 - **四层测试**：`Nexus.Ordering.Domain.Tests`（xUnit v3 + Shouldly + FakeClock，纯内存）、`Nexus.Ordering.Application.Tests`（fake 端口驱动 Handler）、`Nexus.Architecture.Tests`（NetArchTest 守依赖方向）、`Nexus.Ordering.IntegrationTests`（WebApplicationFactory + Testcontainers 真实 PostgreSQL / RabbitMQ，验证 Outbox 原子性）。
 - **五道门交互播放器**：`/testing` 可注入「领域回归 / 编排回归 / 依赖越界 / 事务回归」，观察哪一层先亮红灯、合并门禁如何被阻断。
-- **规范测试源码**：`/code` 的 20 个 C# 文件中包含 5 个测试相关文件；`/testing` 的样例 Tab 与解剖片段全部从同一份规范源引用或切片，`tests/unit/testing.spec.ts` 与 `code-consistency.spec.ts` 会拦截任何复制或漂移。
+- **规范测试源码**：`/code` 的 20 个 C# 文件中包含 5 个测试相关文件；`/testing` 的样例 Tab 与解剖片段全部从同一份规范源引用或切片，`tests/unit/testing.spec.ts`、`canonical-test-sources.spec.ts` 与 `sample-reuse.spec.ts` 会拦截任何复制或漂移。
 - **CI 门禁**：`.github/workflows/ci.yml` 分快车道与集成车道；失败上传 TRX，`main` 分支保护只接受必需检查全绿。
+
+---
+
+## SOLID 原则
+
+`/solid` 是第 08 章，把 SOLID 从口号还原成一组可审查的设计动作：
+
+- **五个原则**：SRP（单一职责）、OCP（开闭）、LSP（里氏替换）、ISP（接口隔离）、DIP（依赖倒置）。每个原则包含一句定义、一个 PR 自检问题、三条违反症状、两条重构动作、Ordering 里的落点与一段 C# 教学片段；05.1 的探索器可切换查看。
+- **四类变化**：新增支付方式、新增促销策略、替换数据库、新增只读查询——每一类变化标出被保护的原则、改动的文件与边界（SOLID 管类与模块，Clean Architecture 管依赖方向，DDD 管边界与模型）。
+- **边界与反模式**：为每个类造接口、把 SRP 等同“一个方法只做一件事”、用继承复用破坏契约、Service Locator 伪装 DIP 等。
+- 英文版在 `/en/solid`；SOLID C# 片段独立保存在 `app/data/solid/principles.ts`（`/code` 不收录），注释使用英文。
 
 ---
 
@@ -206,45 +218,15 @@ POST /orders
 
 ---
 
-## 模块与工程化
+## 工程与质量
 
-界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4**，并在同一套配置中接入了图像、国际化、主题、提示、Lint 与测试：
+界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4**，同一套配置接入组件库、图像、主题、双语、DevTools Hints、ESLint 与 Vitest。完整的工程约定、目录职责与「不要做」清单以 [AGENTS.md](./AGENTS.md) 为单一事实源；这里只保留读者最需要的概览：
 
-| 模块 | 在项目里做什么 |
-| --- | --- |
-| `@nuxt/ui` | 组件基座（UApp / UButton / UBadge / UCard / UTabs / USelect / USlideover / UTooltip / UAlert / UIcon）；`@nuxtjs/color-mode` 由 Nuxt UI 复用同一实例 |
-| `@nuxtjs/color-mode` | 显式注册；固定 `dark`、`classSuffix: ''`、`storageKey: 'nexus-color-mode'`，`html.dark` 常驻，不做亮色切换 |
-| `@nuxt/image` | `<NuxtImg>` 渲染 Clean Architecture 蓝图（`public/images/clean-architecture-blueprint.svg`）；dev/SSR 用 IPX，`nuxt generate` 自动切 `ipxStatic` 预生成 `.output/public/_ipx` |
-| `@nuxtjs/i18n` | 默认 `zh-CN`、`no_prefix`；`i18n/locales/zh-CN.json` 承载共享 chrome 文案（导航、Header/Footer、章节导航、复制/Toast、404 动作）；`useSiteNav()` 解析导航；正文语料仍在 `app/data/*` |
-| `@nuxt/hints` | 开发期 DevTools Hints：Web Vitals、hydration mismatch、HTML validate、lazy-load 提示（`/__nuxt-hints`）；不参与生产行为 |
-| `@nuxt/eslint` | 生成 flat config 到 `.nuxt/eslint.config.mjs`；根 `eslint.config.mjs` 用 `withNuxt()` 包装；`pnpm lint` / `pnpm lint:fix` |
-| `@nuxt/test-utils` | Vitest 集成：`tests/unit` 纯 Node 单测 + `tests/e2e` 端到端；e2e 使用 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`，**只用本机 Google Chrome，不用 Edge** |
-
-### Nuxt UI 与主题
-
-- **组件库**：`@nuxt/ui` v4（Reka UI + Tailwind CSS v4 + tailwind-variants），在 `nuxt.config.ts` 中注册；`app/app.vue` 与 `app/error.vue` 用 `UApp` 包裹，提供 Toast、Tooltip、Slideover 等全局上下文。
-- **主题映射**：`app/app.config.ts` 把品牌色映射到 Nuxt UI 语义色（`primary: ion`、`secondary/info: cyan`、`success: lime`、`warning: amber`、`error: rose`），并统一 `UButton` / `UBadge` / `UCard` 的全局样式；`main.css` 只定义自绘的 `ion-*` 色阶（Nuxt UI 主色需要完整 50–950），`--color-aqua` 复用内置 `cyan-400`（`#22d3ee`）；`.dark` 只覆盖品牌强调色与 obsidian 表面 / 文本 / 边框变量。
-- **已迁移的交互**：Header 移动端导航用 `USlideover`，代码复制用 `UButton` + `useToast()`，代码页移动端文件选择用 `USelect`，CQRS / 分布式 / 测试样例切换用 `UTabs`，技术栈筛选、Saga 失效模式与测试流程回归场景用 `UToggleGroup`，技术跑马灯用 `UMarquee`，文件蓝图目录树用 `UTree`（键盘可导航），筛选 / 播放器 / Tab 控件用 `UButton`，状态标签用 `UBadge`，内容卡片用 `UCard`，反模式告警用 `UAlert`，图标按钮提示用 `UTooltip`；所有图标统一走 `<UIcon name="i-lucide-*" />` / `icon` / `leading-icon` / `trailing-icon`（`@iconify-json/lucide` 本地打包），不再直接依赖 `lucide-vue-next`。
-- **保留的自绘部分**：`LayerRings`、`ContextMap`、`ServiceTopology`、`TraceWaterfall`、`OrderLifecycle` 的 SVG 图形本体、`CodeBlock` 的自研 C# tokenizer（`app/utils/highlight.ts`）以及 Motion 布局 / 环境动画仍为项目自有实现；Nuxt UI 接管可交互的 UI 基元，不替代可视化。
-
-### Tailwind 优先与文件拆分
-
-- **零 scoped CSS**：所有 SFC 不再包含 `<style>` / `<style scoped>`。`app/assets/css/main.css` 收敛到约 140 行，只保留 `@import`、自绘 `ion-*` 色阶、`@theme`（字体 / 颜色 / 5 个环境动画）、5 个 `@keyframes`、Nuxt UI `--ui-*` 变量、精简 base 层与 4 个 Tailwind `@utility`（`shell`、`section-pad`、`kicker`、`link-underline`）；`tests/unit/styling.spec.ts` 用 160 行预算、零 SFC `<style>` 与“无死动画”三条规则守住这条线。
-- **旧类清理**：`.panel` / `.panel-hover` / `.chip` / `.text-gradient` / `.grid-fade` / `.dot-grid` / `.hairline-x` / `.code-window` / `.scroll-thin` / `.mask-fade-*` / `.perspective-1200` / `.preserve-3d` / `.tok-*` 全部删除；卡片用 `UCard`，复杂容器内联 Tailwind 玻璃工具类，代码语法色映射到 `CodeBlock.vue` 的 Tailwind 类表，页面/元素过渡类写进 `nuxt.config.ts` 的 `app.pageTransition` 与 `<Transition>` 类 props。
-- **页面只做编排**：8 个页面均拆成薄页面（21–70 行），各 section 独立为扁平组件：`Home*`、`Architecture*`、`Ddd*`、`Cqrs*`、`Distributed*`、`Stack*`、`CodeReadingPath` / `CodeFileBrowser`、`Testing*`；页面状态（选中项、Tab、timer）留在对应 section 内。
-- **数据模块化**：`app/data/architecture.ts`、`ddd.ts`、`cqrs.ts`、`distributed.ts`、`stack.ts`、`code.ts`、`testing.ts` 变薄 barrel，实际内容拆入 `app/data/<domain>/`；20 个 C# 源文件在 `app/data/code/files/*.ts` 中一文件一模块，是**唯一规范源码**。DDD 聚合、DIP 端口、CQRS 样例与测试章节的样例 Tab 直接 import 规范源（或从规范源切片）——只有投影器、Aspire/弹性、CI YAML 等 `/code` 不收录的内容才独立保存；`tests/unit/code-consistency.spec.ts` 与 `tests/unit/testing.spec.ts` 守卫跨页词汇、字段与流程数据的一致性。共享样例 Tab 视觉配置在 `app/utils/sampleTabs.ts`。
-- **详细文件蓝图**：`/architecture` 的 `01.4 File blueprint`：`ArchitectureStructure.vue` 用 Nuxt UI `UTree` 渲染 91 个节点的可点击目录树（数据在 `app/data/architecture-structure.ts`；扁平展开 + roving focus/方向键），右侧展示路径、层归属、职责与边界规则；顶部蓝图由 `NuxtImg` 加载。`01.3` 的项目总览由这份蓝图派生（名称/深度/备注同源），树中文件路径与 `/code` 的 20 个源文件逐一对应，并有单测守护。
-
-## 动效系统
-
-动画不是装饰，而是用来解释依赖方向、状态迁移与失败补偿：
-
-- **Motion for Vue**（`motion-v/nuxt`）：页面过渡、滚动入场、`layoutId` 共享布局、弹簧指针视差、状态切换。
-- **Tailwind / Nuxt UI 动画**：技术跑马灯直接用 `UMarquee`（`--gap:2.5rem`、`--duration:46s`、暂停 on hover，Nuxt UI 自带 marquee keyframes，不再自绘）；旋转、ping、pulse 复用内置 `animate-spin`（配 `[animation-duration:26s|40s|44s|90s]`）、`animate-ping`、`animate-pulse`；Tailwind 没有的 5 个环境/一次性动效（`drift`、`dash-flow`、`edge-dash`、`rail-run`、`error-rise`）才定义在 `main.css` 的 `@theme`（`--animate-*`）与 `@keyframes`，模板用 `animate-*` + `motion-reduce:animate-none`；不再有任何组件级 `<style>` 或内联动画时长。
-- **交互式演示**：`PipelinePlayer`（8 段 Wolverine 消息旅程 + 失败注入）、`SagaPlayer`（正向 + 补偿）、`TestingWorkflow`（五道测试门禁 + 四类回归注入）、`ServiceTopology`（同步 / 异步边）、`OrderLifecycle`（状态机）、`LayerRings`（同心层）。
-- **可访问性**：所有入场动画尊重 `prefers-reduced-motion`；交互控件支持键盘；颜色对比按暗色主题校准；`HeroLayers` 图层卡片支持 Enter / Space 切换。
-
-滚动入场使用 Motion 的 `in-view-options`（motion-v 2.x 的 `whileInView` 配置），而不是 `viewport`。
+- **主题**：默认 obsidian 深色，Header 太阳/月亮按钮切到暖纸浅色并持久化；`--color-white` 翻转文字/边框/叠加层，`--nx-*` 承载数据色，固定彩色实底用 `text-on-accent`，代码窗与终端以嵌套 `.dark` 保持深色岛。`main.css` 约 207 行（预算 ≤230），零 SFC `<style>`。
+- **双语**：中文 `/`、英文 `/en/*`（`prefix_except_default`，可静态预渲染）；共享 chrome 在 `i18n/locales/*.json`，正文与数据经 `useContent()` 的 `tr()` / `localize()` 查 `app/i18n/content/en/*.ts`；`i18n-ui` / `content-i18n` 单测禁止漏翻，C# 代码与注释保持规范源。
+- **数据与源码**：9 个薄页面只做编排；内容在 `app/data/*`，20 个 C# 规范源在 `app/data/code/files/*`，由 `canonical-csharp.spec.ts` / `canonical-test-sources.spec.ts` / `sample-reuse.spec.ts` / `testing.spec.ts` 守卫一致性与单一来源；数据色用 `var(--nx-*)` + `withAlpha()`。
+- **动效**：`motion-v` 负责页面过渡、滚动入场与共享布局；技术跑马灯用 `UMarquee`，旋转/ping/pulse 用 Tailwind 内置动画，仅 5 个环境/一次性动效定义在 `main.css`；交互式演示包括 `PipelinePlayer`、`SagaPlayer`、`TestingWorkflow`、`ServiceTopology`、`OrderLifecycle`、`LayerRings`，全部尊重 `prefers-reduced-motion` 并支持键盘。
+- **质量门槛**：`pnpm lint`、`pnpm typecheck`、`pnpm test`（Node 单测 + 本机 Chrome e2e）、`pnpm build`，涉及路由/静态资源时再跑带前缀的 `pnpm generate`；详细命令与验收清单见 [AGENTS.md](./AGENTS.md)。
 
 ---
 
@@ -256,9 +238,9 @@ app/
 ├─ app.config.ts                 # Nuxt UI 主题：语义色别名 + Button / Badge / Card 全局样式
 ├─ error.vue                     # 自定义 404 / 运行时错误页（同样由 UApp 包裹）
 ├─ layouts/default.vue
-├─ pages/                        # 8 个薄页面（仅编排 section 组件）
+├─ pages/                        # 9 个薄页面（仅编排 section 组件）
 ├─ components/
-│  ├─ AppHeader / AppFooter / AppBackground / AppLogo / AppCursorGlow
+│  ├─ AppHeader / AppFooter / AppBackground / AppLogo / AppCursorGlow / AppColorModeToggle / AppLanguageSwitch
 │  ├─ RevealOnScroll / SectionHeading / PageHeader / ChapterNav / ScrollProgress
 │  ├─ CodeBlock / TechMarquee
 │  ├─ HomeHero / HomePillars / HomePipeline / HomeContexts / HomeCodeQuote / HomeCta
@@ -271,28 +253,34 @@ app/
 │  ├─ StackCatalog / StackReasons / StackVersions / StackRejected / StackRules
 │  ├─ CodeReadingPath / CodeFileBrowser
 │  ├─ TestingStrategy / TestingWorkflow / TestingAnatomy / TestingSamples / TestingCi / TestingPitfalls
+│  ├─ SolidPrinciples / SolidInPractice / SolidPitfalls
 │  ├─ LayerRings / ContextMap / OrderLifecycle / HeroLayers
 │  └─ PipelinePlayer / ServiceTopology / SagaPlayer / TraceWaterfall
-├─ composables/useSiteNav.ts     # i18n 化的章节导航
+├─ composables/useSiteNav.ts     # i18n 化的章节导航（按 locale 生成链接）
+├─ composables/useContent.ts     # tr() / localize()：页面正文与数据的英文词典解析
+├─ i18n/content/en/*.ts          # 扁平英文内容词典（data-* 数据 / ui-* 组件本地文案）
 ├─ data/                         # 内容即数据；长数据拆到子目录，barrel 保持导入路径不变
-│  ├─ nav.ts / home.ts / architecture-structure.ts / layerColors.ts
+│  ├─ nav.ts / home.ts / architecture-structure.ts / layerColors.ts (var(--nx-*) 层色)
 │  ├─ architecture.ts + architecture/ (layers / rules / dip / solution / samples / adrs / anti-patterns)
 │  ├─ ddd.ts + ddd/ · cqrs.ts + cqrs/ (samples 引用规范 C# 源码；仅投影器独立)
-│  ├─ distributed.ts + distributed/ · stack.ts + stack/ · testing.ts + testing/
+│  ├─ distributed.ts + distributed/ · stack.ts + stack/ · testing.ts + testing/ · solid.ts + solid/
 │  └─ code.ts + code/ (files/*.ts 20 个文件各一模块，含 5 个测试相关规范源)
 ├─ utils/highlight.ts            # 轻量 C# 词法高亮
+├─ utils/color.ts                # withAlpha()：CSS 变量友好的透明色合成
+├─ utils/testingWorkflow.ts / architectureStructure.ts # 长组件的静态样式与树 helper
 ├─ utils/sampleTabs.ts           # CQRS / 分布式 / 测试共享的样例 UTabs 配置
-└─ assets/css/main.css           # @theme / keyframes / --ui-* / base / 4 个 Tailwind @utility
-i18n/locales/zh-CN.json          # 共享 chrome 文案 + 导航 label/en（导航文案的唯一来源）
+└─ assets/css/main.css           # 亮/暗 token / keyframes / --ui-* / --nx-* / base / 4 个 @utility
+i18n/locales/zh-CN.json          # 中文共享 chrome 文案 + 导航 label/en
+ i18n/locales/en.json            # 英文共享 chrome 文案 + 导航 label/en
 public/favicon.svg
 public/images/clean-architecture-blueprint.svg
-tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、C# 样例一致性（code-consistency）、测试流程数据（testing）、Tailwind 样式守卫
+tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、UI/数据英文覆盖、C# 规范源（canonical-csharp / canonical-test-sources / sample-reuse）、测试流程数据、SOLID、样式守卫
 tests/e2e/site.spec.ts           # @nuxt/test-utils e2e（本机 Chrome）
 eslint.config.mjs                # withNuxt(.nuxt/eslint.config.mjs)
 vitest.config.ts                 # Vitest defineConfig（node 环境；e2e 走 @nuxt/test-utils/e2e）
 ```
 
-内容与视图分离：改文案、换代码、加服务，只需要动 `app/data/*.ts`，页面组件负责呈现与动画。
+内容与视图分离：改文案、换代码、加服务，只需要动 `app/data/*.ts`，页面组件负责呈现与动画。中文是源语言；英文通过 `app/i18n/content/en/` 的扁平词典映射（key = 中文源文）。新增可见中文时，必须同时在对应 `ui-*.ts` / `data-*.ts` 补英文，并让组件经 `tr()` / `localize()` 渲染，否则 `tests/unit/i18n-ui.spec.ts` 与 `content-i18n.spec.ts` 会失败。
 
 ### 新增一段代码样例
 
@@ -312,7 +300,9 @@ vitest.config.ts                 # Vitest defineConfig（node 环境；e2e 走 @
 ## 设计系统
 
 - **组件**：Nuxt UI 4（`UApp` / `UButton` / `UBadge` / `UCard` / `UTabs` / `USelect` / `USlideover` / `UTooltip` / `UAlert` / `UIcon` / `UToggleGroup` / `UTree` / `UMarquee`），主题与 `:ui` 覆盖统一在 Nuxt 层完成
-- **样式**：Tailwind CSS v4 优先；零 SFC scoped CSS；`main.css` 约 140 行，只剩主题 token / 5 个自绘 keyframes / base / 4 个 `@utility`（`shell`、`section-pad`、`kicker`、`link-underline`）；marquee 用 `UMarquee`，旋转、ping、pulse 直接用 Tailwind 内置动画
+- **样式**：Tailwind CSS v4 优先；零 SFC scoped CSS；`main.css` 约 206 行，含亮/暗两套 token、5 个自绘 keyframes、base 与 4 个 `@utility`（`shell`、`section-pad`、`kicker`、`link-underline`）；marquee 用 `UMarquee`，旋转、ping、pulse 直接用 Tailwind 内置动画
+- **主题**：默认 obsidian 深色（`colorMode.preference = 'dark'`），Header 的太阳/月亮按钮切换暖纸浅色并持久化；`--color-white` 在浅色翻为墨色，固定彩色实底用 `text-on-accent`；代码窗/终端通过嵌套 `.dark` 保持深色
+- **双语**：中文默认 `/`，英文 `/en/*`（`prefix_except_default`，可静态预渲染）；Header 的 `AppLanguageSwitch` 手动拼接 `/en` 前缀并保留当前章节/查询（避免 i18n 自动本地化链接）；页面/数据通过 `useContent()` 的 `tr()` / `localize()` 取词
 - **底色**：obsidian `#05060b` / ink `#080a11` / panel `#0c0f19`；映射到 Nuxt UI 的 `--ui-bg*` 与 `--ui-border*`
 - **主色**：ion `#7c5cff` × aqua `#22d3ee`，领域层用 lime `#d4ff6b` 强调；映射到 Nuxt UI 的 `primary` / `secondary` / `success`
 - **字体**：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（代码），中文回退 PingFang / 微软雅黑；字体通过 `@fontsource-variable` 自托管，`@nuxt/fonts` 关闭
@@ -382,7 +372,7 @@ $env:NUXT_APP_BASE_URL="/dotnet-microservices-showcase/"; pnpm generate
 ## 说明
 
 - **Aurora Commerce 是虚构业务**；所有服务名、端口、SLA 与耗时数据用于教学演示；测试反馈时间（`< 1s`、`~ 40s` 等）为示意，实际取决于机器、并行度与 Docker 缓存。
-- 页面中的 C# 代码是可阅读的**教学切片**，展示分层、聚合、Wolverine 中间件、Outbox 与标准测试写法，并非一个可直接编译运行的完整解决方案；`/testing` 的测试源码同样不是对本站运行的断言。
+- 页面中的 C# 代码是可阅读的**教学切片**，展示分层、聚合、Wolverine 中间件、Outbox、标准测试与 SOLID 写法，并非一个可直接编译运行的完整解决方案；`/testing` 的测试源码与 `/solid` 的 SOLID 片段同样不是对本站运行的断言。代码块保持 obsidian 深色，C# 中文注释不参与界面翻译。
 - 架构测试、Testcontainers 集成测试、Saga 补偿、Outbox 等模式在真实项目中仍需结合团队规模、事务边界与运维能力做取舍；`/architecture`、`/testing` 与 `/stack` 页面专门记录了「不做什么」和「为什么」。
 - 这个项目本身是 **Nuxt 4 + Vue 3.5 + Motion for Vue + Tailwind CSS v4**，不包含 .NET 运行时。
 

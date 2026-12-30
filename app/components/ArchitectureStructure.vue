@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import {
-  architectureStructure,
-  structureLayers,
+  architectureStructure as rawArchitectureStructure,
+  structureLayers as rawStructureLayers,
   structurePath,
   type StructureLayer,
-  type StructureNode,
 } from '~/data/architecture-structure'
+import { buildStructureTree, kindIcon, kindLabel } from '~/utils/architectureStructure'
+import type { StructureTreeItem } from '~/utils/architectureStructure'
+
+const { tr, localize } = useContent()
+const architectureStructure = localize(rawArchitectureStructure)
+const structureLayers = localize(rawStructureLayers)
 
 const selectedId = ref('ord-order')
 
@@ -20,33 +25,6 @@ const selectedLayer = computed(() => structureLayers[selected.value.layer])
 // UTree's flattened mode still needs a nested item tree to derive levels/keys.
 // Static important padding utilities keep the original 10px + 14px/level indent
 // (they beat UTree's wider inline padding for levels deeper than the first).
-const indentClasses = ['ps-[10px]!', 'ps-[24px]!', 'ps-[38px]!', 'ps-[52px]!', 'ps-[66px]!', 'ps-[80px]!', 'ps-[94px]!', 'ps-[108px]!']
-
-type StructureTreeItem = {
-  id: string
-  node: StructureNode
-  class: string
-  children?: StructureTreeItem[]
-}
-
-function buildStructureTree(nodes: StructureNode[]) {
-  const roots: StructureTreeItem[] = []
-  const stack: StructureTreeItem[] = []
-  for (const node of nodes) {
-    const item: StructureTreeItem = {
-      id: node.id,
-      node,
-      class: indentClasses[node.depth] ?? indentClasses[indentClasses.length - 1]!,
-    }
-    const parent = node.depth > 0 ? stack[node.depth - 1] : undefined
-    if (parent) (parent.children ??= []).push(item)
-    else roots.push(item)
-    stack[node.depth] = item
-    stack.length = node.depth + 1
-  }
-  return roots
-}
-
 const treeItems = buildStructureTree(architectureStructure)
 const allTreeKeys = architectureStructure.map((node) => node.id)
 
@@ -73,9 +51,11 @@ const fileCount = computed(
   () => architectureStructure.filter((node) => node.kind === 'file' || node.kind === 'config').length,
 )
 
+// Badge tones follow the theme-reactive tokens; the lavender "shared" tone has
+// no theme token, so it steps down to violet-700 on paper and violet-300 on obsidian.
 const layerBadge: Record<StructureLayer, string> = {
   platform: 'bg-white/[0.05] text-mist ring-white/15',
-  shared: 'bg-violet-300/10 text-violet-300 ring-violet-300/30',
+  shared: 'bg-violet-500/10 text-violet-700 ring-violet-500/30 dark:bg-violet-300/10 dark:text-violet-300 dark:ring-violet-300/30',
   domain: 'bg-lime/10 text-lime ring-lime/30',
   application: 'bg-ion-soft/10 text-ion-soft ring-ion-soft/30',
   infrastructure: 'bg-aqua/10 text-aqua ring-aqua/30',
@@ -83,42 +63,22 @@ const layerBadge: Record<StructureLayer, string> = {
   tests: 'bg-rose/10 text-rose ring-rose/30',
 }
 
-const kindIcon: Record<StructureNode['kind'], string> = {
-  solution: 'i-lucide-boxes',
-  dir: 'i-lucide-folder',
-  project: 'i-lucide-package',
-  file: 'i-lucide-file-code',
-  config: 'i-lucide-settings-2',
-  test: 'i-lucide-flask-conical',
-  meta: 'i-lucide-layers',
-}
-
-const kindLabel: Record<StructureNode['kind'], string> = {
-  solution: 'Solution',
-  dir: 'Directory',
-  project: 'Project',
-  file: 'File',
-  config: 'Config',
-  test: 'Test project',
-  meta: 'Meta',
-}
-
 const dependencyHint = computed(() => {
   switch (selected.value.layer) {
     case 'domain':
-      return '这一层只能引用 BCL 与 BuildingBlocks.Domain；出现 EF Core / ASP.NET Core / Wolverine / MassTransit 就是越界。'
+      return tr('这一层只能引用 BCL 与 BuildingBlocks.Domain；出现 EF Core / ASP.NET Core / Wolverine / MassTransit 就是越界。')
     case 'application':
-      return '这一层只依赖 Domain 与端口；出现 Infrastructure 或技术 SDK 就是越界。'
+      return tr('这一层只依赖 Domain 与端口；出现 Infrastructure 或技术 SDK 就是越界。')
     case 'infrastructure':
-      return '这一层可以引用技术 SDK，但只能实现端口、做技术翻译，不能定义业务规则。'
+      return tr('这一层可以引用技术 SDK，但只能实现端口、做技术翻译，不能定义业务规则。')
     case 'presentation':
-      return '这一层只调用 Application；只有 Program.cs 允许同时看见抽象与 Infrastructure 实现。'
+      return tr('这一层只调用 Application；只有 Program.cs 允许同时看见抽象与 Infrastructure 实现。')
     case 'shared':
-      return 'BuildingBlocks 不含业务语义；Contracts 只做加法，不引用任何实现项目。'
+      return tr('BuildingBlocks 不含业务语义；Contracts 只做加法，不引用任何实现项目。')
     case 'tests':
-      return '测试可以引用实现，但架构测试专门断言生产项目的依赖方向；违反时 CI 直接红灯。'
+      return tr('测试可以引用实现，但架构测试专门断言生产项目的依赖方向；违反时 CI 直接红灯。')
     default:
-      return '编排与交付资产不参与编译依赖图；它们消费已构建的产物。'
+      return tr('编排与交付资产不参与编译依赖图；它们消费已构建的产物。')
   }
 })
 </script>
@@ -129,17 +89,17 @@ const dependencyHint = computed(() => {
       <SectionHeading
         index="01.4"
         kicker="File blueprint"
-        title="把边界落到每一个目录"
-        lead="四条依赖规则要能被新人照着手写出来。下面以 Ordering 为样板，展开从解决方案根到每个关键文件的完整结构；点击任意节点，查看它为什么在这里。"
+        :title="tr('把边界落到每一个目录')"
+        :lead="tr('四条依赖规则要能被新人照着手写出来。下面以 Ordering 为样板，展开从解决方案根到每个关键文件的完整结构；点击任意节点，查看它为什么在这里。')"
       />
 
       <RevealOnScroll class="mt-10">
         <figure
-          class="overflow-hidden rounded-[1.25rem] border border-white/[0.08] bg-ink/70 shadow-[0_30px_100px_-60px_rgba(0,0,0,0.9)]"
+          class="overflow-hidden rounded-[1.25rem] border border-white/[0.08] bg-ink/70 shadow-[0_30px_100px_-60px_var(--nx-card-shadow)]"
         >
           <NuxtImg
             src="/images/clean-architecture-blueprint.svg"
-            alt="NEXUS Ordering 整洁架构文件蓝图：Presentation 调用 Application，Application 只依赖 Domain 抽象；Infrastructure 实现 Domain 与 Application 的端口，BuildingBlocks 提供共享基元，tests 用架构测试守护依赖方向。"
+            :alt="tr('NEXUS Ordering 整洁架构文件蓝图：Presentation 调用 Application，Application 只依赖 Domain 抽象；Infrastructure 实现 Domain 与 Application 的端口，BuildingBlocks 提供共享基元，tests 用架构测试守护依赖方向。')"
             width="1200"
             height="520"
             loading="lazy"
@@ -149,7 +109,7 @@ const dependencyHint = computed(() => {
             class="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] px-4 py-3 font-mono text-[9.5px] uppercase tracking-[0.18em] text-faint sm:px-5"
           >
             <span>Ordering · Presentation → Application → Domain ← Infrastructure</span>
-            <span class="text-aqua/60">Vector blueprint · 1200 × 520</span>
+            <span class="text-aqua">Vector blueprint · 1200 × 520</span>
           </figcaption>
         </figure>
       </RevealOnScroll>
@@ -164,9 +124,9 @@ const dependencyHint = computed(() => {
                     <UIcon name="i-lucide-folder-tree" class="size-4" />
                   </span>
                   <div>
-                    <p class="font-display text-[15px] text-white">Nexus.sln · Ordering 样板</p>
+                    <p class="font-display text-[15px] text-white">{{ tr('Nexus.sln · Ordering 样板') }}</p>
                     <p class="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-faint">
-                      {{ fileCount }} 个关键文件 · {{ projectCount }} 个生产项目 · {{ testCount }} 个测试项目
+                      {{ tr('{files} 个关键文件 · {projects} 个生产项目 · {tests} 个测试项目', { files: fileCount, projects: projectCount, tests: testCount }) }}
                     </p>
                   </div>
                 </div>
@@ -186,7 +146,7 @@ const dependencyHint = computed(() => {
             </div>
 
             <div
-              class="max-h-[640px] overflow-y-auto p-2 [scrollbar-color:#2a2447_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#241f3d]"
+              class="max-h-[640px] overflow-y-auto p-2 [scrollbar-color:var(--nx-scroll-thumb)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--nx-scroll-thumb)]"
             >
               <UTree
                 :model-value="selectedItem"
@@ -196,7 +156,7 @@ const dependencyHint = computed(() => {
                 :nested="false"
                 selection-behavior="replace"
                 color="neutral"
-                aria-label="Nexus 解决方案 Clean Architecture 文件结构"
+                :aria-label="tr('Nexus 解决方案 Clean Architecture 文件结构')"
                 :ui="{
                   root: 'relative isolate',
                   link: 'relative group flex w-full items-center justify-start gap-2 rounded-lg py-1.5 pe-3 ps-0 text-sm font-normal text-mist transition-colors duration-200 before:rounded-lg before:bg-transparent hover:text-white hover:before:bg-white/[0.04] active:before:bg-white/[0.04] aria-selected:text-white aria-selected:before:bg-ion/10 aria-selected:hover:before:bg-ion/10 aria-selected:active:before:bg-ion/10 focus-visible:before:outline-aqua',
@@ -207,7 +167,7 @@ const dependencyHint = computed(() => {
                   <UIcon
                     :name="kindIcon[item.node.kind]"
                     class="size-3.5 shrink-0 transition-colors"
-                    :class="isSelected ? 'text-ion-soft' : 'text-faint/70 group-hover:text-mist'"
+                    :class="isSelected ? 'text-ion-soft' : 'text-faint group-hover:text-mist'"
                   />
                   <span
                     class="size-1.5 shrink-0 rounded-full"
@@ -224,7 +184,7 @@ const dependencyHint = computed(() => {
                   </span>
                   <span
                     v-if="item.node.note"
-                    class="hidden min-w-0 flex-1 truncate text-right font-sans text-[10px] text-faint/70 xl:block"
+                    class="hidden min-w-0 flex-1 truncate text-right font-sans text-[10px] text-faint xl:block"
                   >
                     {{ item.node.note }}
                   </span>
@@ -239,7 +199,7 @@ const dependencyHint = computed(() => {
             <div class="flex flex-wrap items-center justify-between gap-3">
               <p class="font-mono text-[9.5px] uppercase tracking-[0.2em] text-faint">Selected node</p>
               <UBadge color="neutral" variant="subtle" size="xs" :class="layerBadge[selected.layer]">
-                {{ selectedLayer.label }} · {{ selectedLayer.en }}
+                {{ selectedLayer.label }}<template v-if="selectedLayer.en !== selectedLayer.label"> · {{ selectedLayer.en }}</template>
               </UBadge>
             </div>
 
@@ -251,7 +211,7 @@ const dependencyHint = computed(() => {
               leave-to-class="opacity-0"
             >
               <div :key="selected.id">
-                <p class="mt-3 break-all font-mono text-[11px] leading-relaxed text-aqua/75">{{ selectedPath }}</p>
+                <p class="mt-3 break-all font-mono text-[11px] leading-relaxed text-aqua">{{ selectedPath }}</p>
                 <h3 class="mt-3 font-display text-xl font-medium tracking-tight text-white sm:text-2xl">
                   {{ selected.name }}
                 </h3>
@@ -266,18 +226,18 @@ const dependencyHint = computed(() => {
                     <li
                       v-for="rule in selected.rules"
                       :key="rule"
-                      class="flex items-start gap-2.5 text-[12px] leading-relaxed text-white/60"
+                      class="flex items-start gap-2.5 text-[12px] leading-relaxed text-mist"
                     >
-                      <UIcon name="i-lucide-shield-check" class="mt-0.5 size-3.5 shrink-0 text-aqua/70" />
+                      <UIcon name="i-lucide-shield-check" class="mt-0.5 size-3.5 shrink-0 text-aqua" />
                       <span>{{ rule }}</span>
                     </li>
                   </ul>
                 </div>
 
                 <div class="mt-6 flex items-start gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
-                  <UIcon name="i-lucide-corner-down-right" class="mt-0.5 size-3.5 shrink-0 text-ion-soft/70" />
+                  <UIcon name="i-lucide-corner-down-right" class="mt-0.5 size-3.5 shrink-0 text-ion-soft" />
                   <p class="text-[11.5px] leading-relaxed text-faint">
-                    <span class="text-mist">依赖方向检查：</span>{{ dependencyHint }}
+                    <span class="text-mist">{{ tr('依赖方向检查：') }}</span>{{ dependencyHint }}
                   </p>
                 </div>
               </div>
@@ -289,7 +249,7 @@ const dependencyHint = computed(() => {
       <div class="mt-5 flex flex-col gap-3 rounded-2xl border border-aqua/15 bg-aqua/[0.03] px-5 py-4 sm:flex-row sm:items-start">
         <UIcon name="i-lucide-shield-check" class="mt-0.5 size-4 shrink-0 text-aqua" />
         <p class="text-[12.5px] leading-relaxed text-mist">
-          判断一个文件该放哪一层，只需看它依赖谁：<span class="text-white/85">Domain</span> 只出现 BCL 与领域类型；<span class="text-white/85">Application</span> 只出现用例与端口；<span class="text-white/85">Infrastructure</span> 出现 EF Core / SDK，但只做翻译；<span class="text-white/85">Api</span> 里的 Program.cs 负责把所有端口接到适配器。
+          {{ tr('判断一个文件该放哪一层，只需看它依赖谁：') }}<span class="text-white">Domain</span>{{ tr(' 只出现 BCL 与领域类型；') }}<span class="text-white">Application</span>{{ tr(' 只出现用例与端口；') }}<span class="text-white">Infrastructure</span>{{ tr(' 出现 EF Core / SDK，但只做翻译；') }}<span class="text-white">Api</span>{{ tr(' 里的 Program.cs 负责把所有端口接到适配器。') }}
         </p>
       </div>
     </div>

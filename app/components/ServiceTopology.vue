@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { serviceEdges, serviceNodes, type ServiceNode } from '~/data/distributed'
+import {
+  serviceEdges as rawServiceEdges,
+  serviceNodes as rawServiceNodes,
+  type ServiceNode,
+} from '~/data/distributed'
+
+const { tr, localize } = useContent()
+const serviceNodes = localize(rawServiceNodes)
+const serviceEdges = localize(rawServiceEdges)
 
 const selected = defineModel<string>({ default: 'ordering' })
 
@@ -53,8 +61,8 @@ const edges = computed(() =>
 const visibleEdges = computed(() => edges.value.filter((edge) => edge.related))
 
 const legend = [
-  { label: '同步调用', kind: 'sync' as const },
-  { label: '异步事件 / 命令', kind: 'async' as const },
+  { label: tr('同步调用'), kind: 'sync' as const },
+  { label: tr('异步事件 / 命令'), kind: 'async' as const },
 ]
 </script>
 
@@ -76,7 +84,7 @@ const legend = [
                 y1="3"
                 x2="25"
                 y2="3"
-                :stroke="item.kind === 'sync' ? '#6b7189' : '#a78bfa'"
+                :stroke="item.kind === 'sync' ? 'var(--color-faint)' : 'var(--nx-violet)'"
                 stroke-width="1.5"
                 :stroke-dasharray="item.kind === 'async' ? '4 4' : undefined"
               />
@@ -91,14 +99,14 @@ const legend = [
         viewBox="0 0 960 520"
         class="w-full"
         role="group"
-        aria-label="Aurora Commerce 服务拓扑图"
+        :aria-label="tr('Aurora Commerce 服务拓扑图')"
       >
         <defs>
           <marker id="arrow-sync" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7189" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-faint)" />
           </marker>
           <marker id="arrow-async" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#a78bfa" />
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--nx-violet)" />
           </marker>
           <filter id="node-glow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="6" result="blur" />
@@ -115,7 +123,7 @@ const legend = [
             :key="edge.id"
             :d="`M ${edge.start.x} ${edge.start.y} Q ${edge.controlX} ${edge.controlY} ${edge.end.x} ${edge.end.y}`"
             fill="none"
-            :stroke="edge.kind === 'sync' ? '#6b7189' : '#a78bfa'"
+            :stroke="edge.kind === 'sync' ? 'var(--color-faint)' : 'var(--nx-violet)'"
             :stroke-width="edge.related ? 1.6 : 1"
             :stroke-dasharray="edge.kind === 'async' ? '4 5' : undefined"
             :opacity="edge.related ? 0.9 : 0.16"
@@ -131,8 +139,8 @@ const legend = [
             :x="edge.midX"
             :y="edge.midY - 6"
             text-anchor="middle"
-            fill="#9aa1b9"
-            stroke="#05060b"
+            fill="var(--color-mist)"
+            stroke="var(--color-void)"
             stroke-width="5"
             paint-order="stroke"
             class="font-mono text-[9.5px]"
@@ -159,10 +167,10 @@ const legend = [
             :width="node.w"
             :height="node.h"
             rx="14"
-            :fill="node.kind === 'core' ? `${node.color}18` : '#0c0f19'"
-            :stroke="selected === node.id ? node.color : `${node.color}55`"
+            :fill="node.kind === 'core' ? withAlpha(node.color, 9) : 'var(--color-panel)'"
+            :stroke="selected === node.id ? node.color : withAlpha(node.color, 33)"
             :stroke-width="selected === node.id ? 1.8 : 1"
-            :style="selected === node.id ? `filter: drop-shadow(0 0 14px ${node.color}55)` : ''"
+            :style="selected === node.id ? `filter: drop-shadow(0 0 14px ${withAlpha(node.color, 33)})` : ''"
             class="transition-all duration-300"
           />
           <text
@@ -176,7 +184,7 @@ const legend = [
           <text
             :x="node.x + 14"
             :y="node.y + (node.kind === 'core' ? 46 : 42)"
-            fill="#e8eaf2"
+            fill="var(--color-white)"
             class="text-[13px] font-semibold"
           >
             {{ node.name }}
@@ -184,7 +192,7 @@ const legend = [
           <text
             :x="node.x + 14"
             :y="node.y + (node.kind === 'core' ? 66 : 57)"
-            fill="#9aa1b9"
+            fill="var(--color-mist)"
             class="text-[10.5px]"
           >
             {{ node.cn }}
@@ -193,7 +201,7 @@ const legend = [
             v-if="node.kind === 'core'"
             :x="node.x + 14"
             :y="node.y + 84"
-            fill="#6b7189"
+            fill="var(--color-faint)"
             class="font-mono text-[9px]"
           >
             :{{ node.port }} · orders aggregate
@@ -202,14 +210,14 @@ const legend = [
       </svg>
 
       <p class="mt-2 text-[11px] leading-relaxed text-faint">
-        异步链路经 RabbitMQ 投递，图中的虚线不代表点对点长连接。同步链路一律带超时与熔断。
+        {{ tr('异步链路经 RabbitMQ 投递，图中的虚线不代表点对点长连接。同步链路一律带超时与熔断。') }}
       </p>
     </UCard>
 
     <UCard :ui="{ body: 'p-6 sm:p-6' }">
       <div
         class="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full blur-3xl"
-        :style="{ backgroundColor: `${active.color}22` }"
+        :style="{ backgroundColor: withAlpha(active.color, 13) }"
       />
       <Transition
         mode="out-in"
@@ -227,7 +235,7 @@ const legend = [
               <h3 class="mt-2 font-display text-xl text-white">{{ active.name }}</h3>
               <p class="mt-0.5 text-sm text-mist">{{ active.cn }}</p>
             </div>
-            <span class="mt-1 size-2.5 rounded-full" :style="{ backgroundColor: active.color, boxShadow: `0 0 14px ${active.color}` }" />
+            <span class="mt-1 size-2.5 rounded-full" :style="{ backgroundColor: active.color, boxShadow: `0 0 14px ${withAlpha(active.color, 55)}` }" />
           </div>
 
           <p class="mt-5 text-[13px] leading-relaxed text-mist">{{ active.role }}</p>

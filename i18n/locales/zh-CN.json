@@ -27,6 +27,10 @@
     "testing": {
       "label": "测试",
       "en": "Testing"
+    },
+    "solid": {
+      "label": "SOLID",
+      "en": "SOLID"
     }
   },
   "chrome": {
@@ -54,7 +58,15 @@
     "backPrev": "返回上一页",
     "exceptionDetail": "Exception detail",
     "dependencyChain": "Dependency chain",
-    "chooseEntry": "Choose another entry point"
+    "chooseEntry": "Choose another entry point",
+    "lightMode": "浅色模式",
+    "darkMode": "深色模式",
+    "switchToLight": "切换到浅色模式",
+    "switchToDark": "切换到深色模式",
+    "switchLanguage": "切换语言",
+    "languageShort": "EN",
+    "languageChinese": "中文",
+    "themeGroup": "外观"
   },
   "footer": {
     "tagline": {

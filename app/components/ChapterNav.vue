@@ -5,7 +5,8 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const nav = useSiteNav()
-const index = computed(() => nav.value.findIndex((item) => item.to === props.current))
+const localePath = useLocalePath()
+const index = computed(() => nav.value.findIndex((item) => item.to === localePath(props.current)))
 const prev = computed(() => (index.value > 0 ? nav.value[index.value - 1] : null))
 const next = computed(() => (index.value >= 0 && index.value < nav.value.length - 1 ? nav.value[index.value + 1] : null))
 </script>

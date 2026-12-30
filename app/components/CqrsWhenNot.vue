@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { whenNotCqrs } from '~/data/cqrs'
+import { whenNotCqrs as rawWhenNotCqrs } from '~/data/cqrs'
+
+const { tr, localize } = useContent()
+const whenNotCqrs = localize(rawWhenNotCqrs)
 </script>
 
 <template>
@@ -7,8 +10,8 @@ import { whenNotCqrs } from '~/data/cqrs'
     <RevealOnScroll>
       <SectionHeading
         kicker="When not to"
-        title="什么时候不要 CQRS"
-        lead="模式有成本：多一张表、多一个消费者、多一段延迟。以下场景，收益通常覆盖不了成本。"
+        :title="tr('什么时候不要 CQRS')"
+        :lead="tr('模式有成本：多一张表、多一个消费者、多一段延迟。以下场景，收益通常覆盖不了成本。')"
         index="3.4"
       />
     </RevealOnScroll>
@@ -16,7 +19,7 @@ import { whenNotCqrs } from '~/data/cqrs'
     <div class="mt-10 grid gap-4 sm:grid-cols-2">
       <RevealOnScroll v-for="(item, index) in whenNotCqrs" :key="item.title" :delay="index * 0.06">
         <UCard
-          class="group h-full transition-all duration-300 hover:-translate-y-1 hover:border-ion/40 hover:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_30px_80px_-40px_rgba(124,92,255,0.55)]"
+          class="group h-full transition-all duration-300 hover:-translate-y-1 hover:border-ion/40 hover:shadow-[inset_0_1px_0_0_color-mix(in_srgb,var(--color-white)_8%,transparent),0_30px_80px_-40px_color-mix(in_srgb,var(--nx-ion)_55%,transparent)]"
           :ui="{ body: 'p-6' }"
         >
           <div class="flex items-start gap-3">

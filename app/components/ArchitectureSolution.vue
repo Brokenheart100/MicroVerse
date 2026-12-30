@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { csprojSample, solutionTree } from '~/data/architecture'
+import { csprojSample, solutionTree as rawSolutionTree } from '~/data/architecture'
 import { layerColors } from '~/data/layerColors'
+
+const { tr, localize } = useContent()
+const solutionTree = localize(rawSolutionTree)
 
 const treeIcons = {
   solution: 'i-lucide-boxes',
@@ -13,11 +16,11 @@ const treeIcons = {
 
 const treeColors: Record<string, string> = {
   solution: layerColors.domain,
-  dir: 'rgba(255,255,255,0.45)',
+  dir: 'var(--nx-slate)',
   project: layerColors.application,
   test: layerColors.infrastructure,
   file: layerColors.presentation,
-  meta: 'rgba(255,255,255,0.3)',
+  meta: 'color-mix(in srgb, var(--nx-slate) 75%, transparent)',
 }
 </script>
 
@@ -27,16 +30,16 @@ const treeColors: Record<string, string> = {
       <SectionHeading
         index="01.3"
         kicker="Solution anatomy"
-        title="一个上下文，五个项目"
-        lead="项目边界就是编译边界。把 Ordering 拆成 Domain / Application / Infrastructure / Api / Contracts，让错误的引用在编译期就无法通过。"
+        :title="tr('一个上下文，五个项目')"
+        :lead="tr('项目边界就是编译边界。把 Ordering 拆成 Domain / Application / Infrastructure / Api / Contracts，让错误的引用在编译期就无法通过。')"
       />
 
       <div class="mt-12 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
         <RevealOnScroll class="min-w-0">
           <UCard :ui="{ body: 'p-0 sm:p-0' }">
             <div class="flex items-center justify-between border-b border-white/[0.07] px-5 py-3.5">
-              <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">Nexus.sln</span>
-              <span class="font-mono text-[9px] text-white/20">10 prod · 4 test</span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-mist">Nexus.sln</span>
+              <span class="font-mono text-[9px] text-faint">10 prod · 4 test</span>
             </div>
             <div class="p-2.5">
               <div
@@ -53,9 +56,9 @@ const treeColors: Record<string, string> = {
                 <div class="min-w-0">
                   <span
                     class="font-mono text-[11.5px]"
-                    :class="row.kind === 'solution' ? 'text-white' : row.kind === 'dir' ? 'text-white/60' : 'text-white/75'"
+                    :class="row.kind === 'solution' ? 'text-white' : row.kind === 'dir' ? 'text-white/65' : 'text-white/80'"
                   >{{ row.name }}</span>
-                  <span v-if="row.note" class="ml-2 hidden text-[10.5px] text-white/25 sm:inline">{{ row.note }}</span>
+                  <span v-if="row.note" class="ml-2 hidden text-[10.5px] text-faint sm:inline">{{ row.note }}</span>
                 </div>
               </div>
             </div>
@@ -66,10 +69,9 @@ const treeColors: Record<string, string> = {
           <div class="space-y-4">
             <CodeBlock :code="csprojSample" filename="Nexus.Ordering.Domain.csproj" lang="xml" :max-height="380" />
             <div class="flex items-start gap-3 rounded-xl border border-lime/15 bg-lime/[0.03] p-4">
-              <span class="mt-0.5 font-mono text-[16px] leading-none text-lime/60">*</span>
-              <p class="text-[12px] leading-relaxed text-white/55">
-                Domain 项目里没有任何 <code class="font-mono text-lime/70">PackageReference</code>。这不是巧合，
-                而是把「零依赖」变成编译器可以验证的事实。
+              <span class="mt-0.5 font-mono text-[16px] leading-none text-lime">*</span>
+              <p class="text-[12px] leading-relaxed text-mist">
+                {{ tr('Domain 项目里没有任何') }} <code class="font-mono text-lime">PackageReference</code>{{ tr('。这不是巧合，而是把「零依赖」变成编译器可以验证的事实。') }}
               </p>
             </div>
           </div>

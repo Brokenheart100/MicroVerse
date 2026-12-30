@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { observabilityNotes } from '~/data/distributed'
+import { observabilityNotes as rawObservabilityNotes } from '~/data/distributed'
+
+const { tr, localize } = useContent()
+const observabilityNotes = localize(rawObservabilityNotes)
 </script>
 
 <template>
@@ -7,8 +10,8 @@ import { observabilityNotes } from '~/data/distributed'
     <RevealOnScroll>
       <SectionHeading
         kicker="Observability"
-        title="一次请求，八个跨度"
-        lead="日志告诉你发生了什么，指标告诉你正在发生什么，追踪告诉你时间花在了哪一跳。"
+        :title="tr('一次请求，八个跨度')"
+        :lead="tr('日志告诉你发生了什么，指标告诉你正在发生什么，追踪告诉你时间花在了哪一跳。')"
         index="4.5"
       />
     </RevealOnScroll>

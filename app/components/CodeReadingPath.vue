@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { readingPath, sourceFiles } from '~/data/code'
+import { readingPath as rawReadingPath, sourceFiles as rawSourceFiles } from '~/data/code'
+
+const { tr, localize } = useContent()
+const readingPath = localize(rawReadingPath)
+const sourceFiles = localize(rawSourceFiles)
 
 const selectedId = defineModel<string>('selectedId', { default: 'order' })
 
@@ -21,8 +25,8 @@ function selectFile(id: string) {
           <UIcon name="i-lucide-book-open" class="size-4" />
         </span>
         <div>
-          <p class="text-sm text-white">推荐阅读顺序</p>
-          <p class="mt-0.5 text-xs text-faint">从模型开始，最后看端点如何把它接起来</p>
+          <p class="text-sm text-white">{{ tr('推荐阅读顺序') }}</p>
+          <p class="mt-0.5 text-xs text-faint">{{ tr('从模型开始，最后看端点如何把它接起来') }}</p>
         </div>
       </div>
 
@@ -40,7 +44,7 @@ function selectFile(id: string) {
         >
           <span
             class="grid size-5 place-items-center rounded-full font-mono text-[10px]"
-            :class="selectedId === id ? 'bg-ion text-white' : 'bg-white/6 text-faint'"
+            :class="selectedId === id ? 'bg-ion text-on-accent' : 'bg-white/6 text-faint'"
           >
             {{ index + 1 }}
           </span>

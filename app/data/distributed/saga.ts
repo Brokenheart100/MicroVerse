@@ -7,7 +7,7 @@ export const sagaSteps: SagaStep[] = [
     action: 'ReserveStock',
     forward: '预留 3 件，写入 reservation（TTL 15 分钟）',
     compensation: 'ReleaseStock — 释放预留，幂等键 = OrderId',
-    color: '#8ab4ff',
+    color: 'var(--nx-blue)',
   },
   {
     id: 'authorize',
@@ -15,7 +15,7 @@ export const sagaSteps: SagaStep[] = [
     action: 'AuthorizePayment',
     forward: '授权 ¥1,284.00，记录 payment_intent',
     compensation: 'VoidAuthorization — 撤销授权，不产生账单',
-    color: '#ff7a9c',
+    color: 'var(--nx-rose)',
   },
   {
     id: 'confirm',
@@ -23,7 +23,7 @@ export const sagaSteps: SagaStep[] = [
     action: 'ConfirmOrder',
     forward: '订单状态 Confirmed，登记 OrderConfirmed',
     compensation: 'CancelOrder — 状态 Cancelled，登记 OrderCancelled',
-    color: '#d4ff6b',
+    color: 'var(--nx-lime)',
   },
   {
     id: 'ship',
@@ -31,7 +31,7 @@ export const sagaSteps: SagaStep[] = [
     action: 'CreateShipment',
     forward: '创建运单并分配承运商',
     compensation: 'CancelShipment — 未揽收则作废运单',
-    color: '#c4b5fd',
+    color: 'var(--nx-lavender)',
   },
   {
     id: 'notify',
@@ -39,7 +39,7 @@ export const sagaSteps: SagaStep[] = [
     action: 'SendConfirmation',
     forward: '发送确认邮件与站内信',
     compensation: '无需补偿 — 尽力而为，失败进死信队列',
-    color: '#f0abfc',
+    color: 'var(--nx-fuchsia)',
   },
 ]
 

@@ -1,11 +1,11 @@
 import type { AggregateInvariant, OrderState, OrderTransition } from './types'
 
 export const orderStates: OrderState[] = [
-  { id: 'draft', label: '草稿', en: 'Draft', guard: '可增删行，尚未锁定价格。', color: '#9aa1b9' },
-  { id: 'confirmed', label: '已确认', en: 'Confirmed', guard: '至少一行；库存预留成功；价格快照已锁定。', color: '#d4ff6b' },
-  { id: 'paid', label: '已支付', en: 'Paid', guard: '支付意图已捕获；支付事件幂等处理。', color: '#22d3ee' },
-  { id: 'shipped', label: '已发货', en: 'Shipped', guard: '运单已创建并交给承运商。', color: '#8ab4ff' },
-  { id: 'completed', label: '已完成', en: 'Completed', guard: '签收确认，订单进入只读终态。', color: '#a78bfa' },
+  { id: 'draft', label: '草稿', en: 'Draft', guard: '可增删行，尚未锁定价格。', color: 'var(--nx-slate)' },
+  { id: 'confirmed', label: '已确认', en: 'Confirmed', guard: '至少一行；库存预留成功；价格快照已锁定。', color: 'var(--nx-lime)' },
+  { id: 'paid', label: '已支付', en: 'Paid', guard: '支付意图已捕获；支付事件幂等处理。', color: 'var(--nx-cyan)' },
+  { id: 'shipped', label: '已发货', en: 'Shipped', guard: '运单已创建并交给承运商。', color: 'var(--nx-blue)' },
+  { id: 'completed', label: '已完成', en: 'Completed', guard: '签收确认，订单进入只读终态。', color: 'var(--nx-violet)' },
 ]
 
 export const orderTransitions: OrderTransition[] = [

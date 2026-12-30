@@ -28,8 +28,9 @@ export default defineNuxtConfig({
     quality: 82,
   },
 
-  // Nuxt i18n: the content corpus is Chinese; shared chrome strings live in
-  // i18n/locales/zh-CN.json so more locales can be added without touching pages.
+  // Nuxt i18n: Simplified Chinese is served at `/`, English under `/en/*` so
+  // every locale has a crawlable, statically rendered URL. Shared chrome keys
+  // live in i18n/locales/*.json; page copy is localised via useContent().
   i18n: {
     locales: [
       {
@@ -38,9 +39,15 @@ export default defineNuxtConfig({
         file: 'zh-CN.json',
         name: '简体中文',
       },
+      {
+        code: 'en',
+        language: 'en-US',
+        file: 'en.json',
+        name: 'English',
+      },
     ],
     defaultLocale: 'zh-CN',
-    strategy: 'no_prefix',
+    strategy: 'prefix_except_default',
     langDir: 'locales',
     detectBrowserLanguage: false,
   },
@@ -61,8 +68,9 @@ export default defineNuxtConfig({
     fonts: false,
   },
 
-  // NEXUS is a dark-only observatory. Pin the color mode so Nuxt UI semantic
-  // tokens and Tailwind's `dark:` variant always resolve to the obsidian theme.
+  // NEXUS defaults to the obsidian observatory and offers a persisted daylight
+  // theme toggle in the header. `html.dark` drives both Nuxt UI tokens and our
+  // custom `.dark` overrides in main.css.
   colorMode: {
     preference: 'dark',
     fallback: 'dark',
@@ -90,7 +98,6 @@ export default defineNuxtConfig({
       leaveToClass: 'opacity-0 -translate-y-2 scale-[0.998] blur-[8px]',
     },
     head: {
-      htmlAttrs: { lang: 'zh-CN', class: 'dark' },
       title: 'NEXUS · .NET 微服务整洁架构',
       titleTemplate: '%s · NEXUS',
       meta: [

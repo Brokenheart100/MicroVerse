@@ -28,7 +28,7 @@ describe('NEXUS showcase (Chrome)', async () => {
     setupTimeout: 300000,
   })
 
-  it('serves all eight routes with unique titles in dark mode', async () => {
+  it('serves all nine routes with unique titles in dark mode', async () => {
     const page = await open('/')
     const routes: [string, string][] = [
       ['/', '.NET 微服务架构图鉴 · NEXUS'],
@@ -39,6 +39,7 @@ describe('NEXUS showcase (Chrome)', async () => {
       ['/stack', '技术栈 · 选型即约束 · NEXUS'],
       ['/code', '代码 · 从聚合根到端点 · NEXUS'],
       ['/testing', '测试 · 先写失败，再写正确 · NEXUS'],
+      ['/solid', 'SOLID · 让变化只向一处发生 · NEXUS'],
     ]
 
     for (const [path, title] of routes) {
@@ -166,6 +167,87 @@ describe('NEXUS showcase (Chrome)', async () => {
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
     // Guard against wide grids/terminal content being silently clipped by body overflow.
     await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(390)
+  })
+
+
+
+  it('explores the five SOLID principles and four change scenarios', async () => {
+    const page = await open('/solid')
+    await page.waitForLoadState('networkidle').catch(() => {})
+    expect((await page.locator('main').innerText())).toContain('五条原则，一条因果链')
+    const principleGroup = page.locator('[aria-label="选择一条 SOLID 原则"]')
+    const principles = principleGroup.getByRole('button')
+    expect(await principles.count()).toBe(5)
+    const firstCode = await page.locator('[data-code-window]').first().innerText()
+    await principles.nth(1).click()
+    await expect.poll(() => principles.nth(1).getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(async () => (await page.locator('[data-code-window]').first().innerText()) !== firstCode).toBe(true)
+    await expect.poll(async () => (await page.locator('[data-code-window]').first().innerText()).length).toBeGreaterThan(200)
+
+    const scenarioGroup = page.locator('[aria-label="选择一个变化场景"]')
+    const scenarios = scenarioGroup.getByRole('button')
+    expect(await scenarios.count()).toBe(4)
+    const before = await page.locator('main').innerText()
+    await scenarios.nth(2).click()
+    await expect.poll(() => scenarios.nth(2).getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(async () => (await page.locator('main').innerText()) !== before).toBe(true)
+    expect(await page.locator('main').innerText()).toContain('SOLID 止步于此')
+  })
+
+  it('switches language to English routes and renders fully translated content', async () => {
+    const page = await open('/architecture')
+    await page.goto(url('/architecture'), { waitUntil: 'networkidle' })
+    const langSwitch = page.getByTestId('lang-switch')
+    expect(await langSwitch.getAttribute('aria-label')).toBe('切换语言: English')
+    await langSwitch.click()
+    await page.waitForURL('**/en/architecture', { timeout: 8000 })
+    await page.waitForLoadState('networkidle').catch(() => {})
+    expect(await page.locator('html').getAttribute('lang')).toBe('en')
+    expect(await page.title()).not.toMatch(/[\u4e00-\u9fff]/)
+    expect(await page.title()).toContain('NEXUS')
+    // No visible Chinese outside canonical code windows (C# comments stay Chinese by design).
+    const visible = await page.evaluate(() => {
+      const clone = document.querySelector('main')?.cloneNode(true) as HTMLElement | undefined
+      clone?.querySelectorAll('[data-code-window]').forEach((el) => el.remove())
+      return clone?.innerText ?? ''
+    })
+    expect(visible).not.toMatch(/[\u4e00-\u9fff]/)
+
+    // Direct visits to /en routes are server-rendered in English as well.
+    for (const path of ['/en', '/en/ddd', '/en/cqrs', '/en/distributed', '/en/stack', '/en/code', '/en/testing', '/en/solid']) {
+      const response = await page.goto(url(path), { waitUntil: 'domcontentloaded' })
+      expect(response?.status(), path).toBe(200)
+      await page.waitForLoadState('networkidle').catch(() => {})
+      expect(await page.locator('html').getAttribute('lang'), path).toBe('en')
+      expect(await page.locator('main h1').first().innerText(), path).not.toMatch(/[\u4e00-\u9fff]/)
+    }
+    // Switch back to Chinese from the English page.
+    await page.goto(url('/en/architecture'), { waitUntil: 'networkidle' })
+    await page.getByTestId('lang-switch').click()
+    await expect.poll(() => page.evaluate(() => location.pathname), { timeout: 8000 }).not.toContain('/en/')
+    await expect.poll(() => page.locator('html').getAttribute('lang')).toBe('zh-CN')
+  })
+
+  it('toggles the daylight theme, persists it across reloads, and returns to dark', async () => {
+    const page = await open('/architecture')
+    await page.goto(url('/architecture'), { waitUntil: 'networkidle' })
+    await page.evaluate(() => localStorage.removeItem('nexus-color-mode'))
+    await page.reload({ waitUntil: 'networkidle' })
+    expect(await page.locator('html').getAttribute('class')).toContain('dark')
+    const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+
+    await page.getByTestId('theme-toggle').click()
+    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false)
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(246, 244, 238)')
+    expect(darkBg).not.toBe('rgb(246, 244, 238)')
+    // White utilities flip to ink in light mode; cards and headings must not stay white-on-white.
+    const headingColor = await page.evaluate(() => getComputedStyle(document.querySelector('main h1')!).color)
+    expect(headingColor).toBe('rgb(17, 24, 39)')
+
+    await page.reload({ waitUntil: 'networkidle' })
+    expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false)
+    await page.getByTestId('theme-toggle').click()
+    await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
   })
 
   it('stays usable at 390px: no horizontal overflow, mobile slideover and code USelect', async () => {

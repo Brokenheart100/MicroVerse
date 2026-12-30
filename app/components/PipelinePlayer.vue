@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { pipelineStages } from '~/data/cqrs'
+import { pipelineStages as rawPipelineStages } from '~/data/cqrs'
+
+const { tr, localize } = useContent()
+const pipelineStages = localize(rawPipelineStages)
 
 type PlayerState = 'idle' | 'running' | 'done' | 'failed'
 
@@ -88,7 +91,7 @@ onBeforeUnmount(() => {
           </span>
           <div>
             <p class="font-mono text-[10px] uppercase tracking-[0.28em] text-faint">wolverine pipeline</p>
-            <p class="text-sm font-medium text-mist">一个命令的完整旅程</p>
+            <p class="text-sm font-medium text-mist">{{ tr('一个命令的完整旅程') }}</p>
           </div>
         </div>
 
@@ -98,7 +101,7 @@ onBeforeUnmount(() => {
             :color="injectFailure ? 'error' : 'neutral'"
             :variant="injectFailure ? 'subtle' : 'ghost'"
             :aria-pressed="injectFailure"
-            label="注入校验失败"
+            :label="tr('注入校验失败')"
             class="gap-2 border px-2.5 py-1 font-mono text-[10.5px] leading-4 tracking-[0.08em] ring-0"
             :class="injectFailure
               ? 'border-rose/50 bg-rose/10 text-rose hover:bg-rose/15 hover:text-rose'
@@ -112,8 +115,8 @@ onBeforeUnmount(() => {
             color="primary"
             variant="solid"
             leading-icon="i-lucide-play"
-            label="发送命令"
-            class="gap-2 bg-ion px-4 py-2 text-xs font-semibold text-white hover:bg-ion-soft"
+            :label="tr('发送命令')"
+            class="gap-2 bg-ion px-4 py-2 text-xs font-semibold text-on-accent hover:bg-ion/90"
             :ui="{ leadingIcon: 'size-3.5' }"
             @click="run"
           />
@@ -123,7 +126,7 @@ onBeforeUnmount(() => {
             color="neutral"
             variant="outline"
             leading-icon="i-lucide-rotate-ccw"
-            label="重放"
+            :label="tr('重放')"
             class="gap-2 border border-line bg-transparent px-4 py-2 text-xs font-medium text-mist ring-0 hover:border-white/25 hover:bg-transparent hover:text-white"
             :ui="{ leadingIcon: 'size-3.5' }"
             @click="run"
@@ -162,7 +165,7 @@ onBeforeUnmount(() => {
               class="relative z-10 mt-0.5 grid size-5 place-items-center rounded-full border font-mono text-[9px] transition-all duration-300"
               :class="{
                 'border-aqua/60 bg-aqua/15 text-aqua': statusOf(index) === 'passed',
-                'border-ion bg-ion text-white shadow-[0_0_18px_rgba(124,92,255,0.65)]': statusOf(index) === 'active',
+                'border-ion bg-ion text-on-accent shadow-[0_0_18px_color-mix(in_srgb,var(--nx-ion)_65%,transparent)]': statusOf(index) === 'active',
                 'border-rose bg-rose/20 text-rose': statusOf(index) === 'failed',
                 'border-line bg-ink text-faint': statusOf(index) === 'pending',
               }"
@@ -226,7 +229,7 @@ onBeforeUnmount(() => {
               </span>
               <div>
                 <p class="font-mono text-xs text-rose">400 Bad Request</p>
-                <p class="text-[11px] text-faint">Lines[0].Quantity — 数量必须大于 0；FluentValidation 在中间件阶段短路。</p>
+                <p class="text-[11px] text-faint">{{ tr('Lines[0].Quantity — 数量必须大于 0；FluentValidation 在中间件阶段短路。') }}</p>
               </div>
             </div>
             <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">no transaction opened</p>
@@ -234,8 +237,8 @@ onBeforeUnmount(() => {
 
           <div v-else key="idle" class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-[11px] text-faint">
-              <template v-if="state === 'running'">命令正沿编译期调用链传递，中间件依次执行…</template>
-              <template v-else>点击发送，观察 Wolverine 如何把一个 HTTP 请求变成领域事务。</template>
+              <template v-if="state === 'running'">{{ tr('命令正沿编译期调用链传递，中间件依次执行…') }}</template>
+              <template v-else>{{ tr('点击发送，观察 Wolverine 如何把一个 HTTP 请求变成领域事务。') }}</template>
             </p>
             <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-faint">{{ total }} stages · 1 transaction</p>
           </div>
