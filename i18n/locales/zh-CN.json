@@ -31,6 +31,10 @@
     "solid": {
       "label": "SOLID",
       "en": "SOLID"
+    },
+    "roadmap": {
+      "label": "路线",
+      "en": "Roadmap"
     }
   },
   "chrome": {

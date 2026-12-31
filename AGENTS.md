@@ -57,9 +57,9 @@ app/
 ├─ app.config.ts           # Nuxt UI 运行时主题：语义色映射、Button / Badge / Card 全局样式
 ├─ layouts/default.vue     # 背景、光标光晕、滚动进度、Header、Footer、skip-link
 ├─ error.vue               # 独立 404 / 500 页面（不在 layout 内，同样用 UApp 包裹）
-├─ pages/                  # 9 个薄页面（只做编排，< ~90 行）
+├─ pages/                  # 10 个薄页面（只做编排，< ~90 行）
 ├─ components/             # 共享壳层（App*/PageHeader/SectionHeading/ChapterNav/CodeBlock）+ 各页面 section 组件
-│  ├─ Home*.vue / Architecture*.vue / Ddd*.vue / Cqrs*.vue / Distributed*.vue / Stack*.vue / Code*.vue / Testing*.vue / Solid*.vue
+│  ├─ Home*.vue / Architecture*.vue / Ddd*.vue / Cqrs*.vue / Distributed*.vue / Stack*.vue / Code*.vue / Testing*.vue / Solid*.vue / Roadmap*.vue
 │  └─ LayerRings / ContextMap / OrderLifecycle / HeroLayers / PipelinePlayer / SagaPlayer / TestingWorkflow / ServiceTopology / TraceWaterfall
 ├─ composables/useSiteNav.ts # i18n 化的章节导航（按 locale 生成本地化链接）
 ├─ composables/useContent.ts # tr() 本地文案 / localize() 数据深翻译
@@ -69,6 +69,7 @@ app/
 │  ├─ architecture-structure.ts # 详细 Clean Architecture 文件蓝图（91 节点，Ordering 样板）
 │  ├─ testing.ts + testing/ # 测试章节：反馈环 / 四层矩阵 / 五道门场景 / 解剖 / 样例引用 / CI / 反模式
 │  ├─ solid.ts + solid/     # SOLID 章节：五原则 / 变化场景 / 纪律边界 / 反模式
+│  ├─ roadmap.ts + roadmap/ # 学习路线章节：8 阶段 / 21 主题 / 8 站内桥梁 / 4 使用原则 / 来源许可
 │  └─ code/files/*.ts      # 20 个 C# 规范源文件（含 5 个测试文件），一文件一模块（章节样例从这里引用/切片）
 ├─ utils/highlight.ts      # C# tokenizer；sampleTabs.ts 共享样例 Tab 配置；color.ts withAlpha()
 └─ assets/css/main.css     # 亮/暗 token（@theme / :root / .dark / --nx-* / --ui-*）、5 个 keyframes、base、4 个 @utility
@@ -98,6 +99,7 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 | `/code` | `app/pages/code.vue` | 20 个 C# 文件的浏览器、按层筛选、阅读路径 |
 | `/testing` | `app/pages/testing.vue` | C# 标准测试流程：反馈环、四层测试、五道门交互播放器、AAA 解剖、5 段测试源码、CI 门禁、反模式 |
 | `/solid` | `app/pages/solid.vue` | SOLID 原则：五原则探索器、四类变化场景、SOLID/CA/DDD 边界、反模式 |
+| `/roadmap` | `app/pages/roadmap.vue` | 学习路线：8 阶段探索器、21 个 ASP.NET Core 主题（核心/选学）、8 座站内桥梁、4 条使用原则、来源与许可 |
 
 新增章节时必须同步：
 
@@ -153,7 +155,7 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 - **`@nuxtjs/i18n`**：`zh-CN`（默认，无前缀 `/`）+ `en`（`/en/*`），`strategy: 'prefix_except_default'`、`detectBrowserLanguage: false`。locale 文件 `i18n/locales/{zh-CN,en}.json` 承载共享 chrome 文案（导航、Header/Footer、章节导航、复制/Toast/404/主题/语言）；`siteNav` 只保存 `key/to/index`，`label/en` 的唯一来源是 locale 文件，`useSiteNav()` 负责合并并用 `useLocalePath()` 生成本地化链接；`ChapterNav` 用 `localePath(props.current)` 匹配。页面正文与数据：组件本地文案用 `useContent().tr('中文原文')`，数据用 `const data = localize(rawData)`；中文是源 key，英文词典在 `app/i18n/content/en/`（`data-*.ts` 按数据 owner 拆分：`data-architecture` / `data-architecture-structure` / `data-home` 等；`ui-*.ts` 组件本地文案；`index.ts` 合并；`Record<string,string>`，key 必须与中文源文逐字一致）。`app.vue` 以 `locale` 为 key 重挂载，因此 setup 顶层 `const x = localize(rawX)` 即可。所有内部链接用 `localePath('/...')`（`to`、`redirect`、`clearError` 都要），不要硬编码 `/code`、`/architecture` 等；`AppLanguageSwitch` 用 `router.push` 手动拼同级 URL（`/en` 前缀增删，保留 query/hash），不要改回 NuxtLink `to`（i18n 会按当前 locale 自动加前缀，EN→中文 会停留在 `/en/*`）；`app.vue` / `error.vue` 设置 `<html lang>`。新增可见中文必须同步词典；`tests/unit/i18n-ui.spec.ts` 禁止组件/页面在 `tr()` 之外出现中文，`tests/unit/content-i18n.spec.ts` 校验 `app/data` 非代码中文全部被 `data-*.ts` 覆盖。C# 代码字段（`code` / 代码窗内容）保持规范源中文注释，不参与翻译。
 - **`@nuxtjs/color-mode`**：显式注册的模块（@nuxt/ui 的 `moduleDependencies` 会复用同一实例）；`colorMode` 默认 `dark`、`fallback: 'dark'`、`classSuffix: ''`、`storageKey: 'nexus-color-mode'`；`html.dark` / 无 `.dark` 分别驱动深/浅主题。`AppColorModeToggle` 用 `useColorMode()` 切换 `preference`。不要移除切换器，也不要在 `nuxt.config.ts` 的 `htmlAttrs` 里写死 `class: 'dark'` 或 `lang`（语言由 `app.vue`/`error.vue` 的 `useHead` 设置）。
 - **`@nuxt/eslint`**：flat config 生成到 `.nuxt/eslint.config.mjs`，根 `eslint.config.mjs` 只做 `withNuxt(...)` 包装并忽略产物目录；规则在根配置或 `nuxt.config.ts` 的 `eslint.config` 调整，不要手改 `.nuxt`。提交前运行 `pnpm lint`。
-- **`@nuxt/test-utils` + Vitest**：`vitest.config.ts` 是普通 `defineConfig`（`environment: 'node'`；不要用 `defineVitestConfig`，它只用于 Nuxt 客户端组件环境，e2e 会告警）；`tests/unit/*.spec.ts` 为 Node 单测（tokenizer、内容数值、文件蓝图/层同步、i18n keys、UI/数据双语覆盖、C# 规范源拆分自 `canonical-csharp` / `canonical-test-sources` / `sample-reuse` + `helpers/csharp-source.ts`、测试流程数据（`testing.spec.ts`，不再重复规范源卫生检查）、SOLID 数据、Tailwind 样式守卫：零 SFC `<style>`、main.css ≤230 行、无死动画、亮暗 token 契约）；`tests/e2e/site.spec.ts` 使用 `@nuxt/test-utils/e2e` 的 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`。**浏览器测试只用本机 Google Chrome（`channel: 'chrome'`），不要使用 Edge / `msedge`**；e2e 覆盖中文 9 条路由 + 英文 `/en/*` 路由、文件蓝图、CQRS Tab、复制 Toast、技术栈筛选、`/testing` 五道门、`/solid` 五原则交互、主题切换与持久化、语言切换与回切、390px 移动端 Slideover + USelect。
+- **`@nuxt/test-utils` + Vitest**：`vitest.config.ts` 是普通 `defineConfig`（`environment: 'node'`；不要用 `defineVitestConfig`，它只用于 Nuxt 客户端组件环境，e2e 会告警）；`tests/unit/*.spec.ts` 为 Node 单测（tokenizer、内容数值、文件蓝图/层同步、i18n keys、UI/数据双语覆盖、C# 规范源拆分自 `canonical-csharp` / `canonical-test-sources` / `sample-reuse` + `helpers/csharp-source.ts`、测试流程数据（`testing.spec.ts`，不再重复规范源卫生检查）、SOLID 数据、学习路线数据（`roadmap.spec.ts`：8 阶段 / 21 主题顺序 / 站内桥梁路由 / 来源许可）、Tailwind 样式守卫：零 SFC `<style>`、main.css ≤230 行、无死动画、亮暗 token 契约）；`tests/e2e/site.spec.ts` 使用 `@nuxt/test-utils/e2e` 的 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`。**浏览器测试只用本机 Google Chrome（`channel: 'chrome'`），不要使用 Edge / `msedge`**；e2e 覆盖中文 10 条路由 + 英文 `/en/*` 路由、文件蓝图、CQRS Tab、复制 Toast、技术栈筛选、`/testing` 五道门、`/solid` 五原则交互、`/roadmap` 阶段切换与桥梁跳转、主题切换与持久化、语言切换与回切、390px 移动端 Slideover + USelect。
 - **详细文件结构**：`app/data/architecture-structure.ts`（91 个节点，Ordering 样板）驱动 `ArchitectureStructure.vue` 的 `UTree` 交互树 + 右侧节点详情；该组件位于 `/architecture` 的 `01.4` 小节（Solution 之后、ADR 之前）；`01.3` 的项目总览 `solutionTree` 由同一份蓝图派生（名称/深度/备注同源），不要另维护一份项目清单。树中每个文件路径必须与 `app/data/code/files/*.ts` 的 `path` 一致，并有单测守护；改路径时同步三处：`data/code/files/*`、`data/architecture-structure.ts`、`data/architecture/{layers,solution,samples}.ts`。
 
 ## 拆分约定
@@ -194,7 +196,8 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 | 5 段规范测试源 | `code/files` tests 分组（OrderTests / PlaceOrderHandlerTests / DependencyTests / PostgresFixture / PlaceOrderEndpointTests）、`testingSamples`、`/testing` meta |
 | 6 个测试反模式 | `testing/pitfalls.ts` testingPitfalls、`TestingPitfalls.vue`、README |
 | 5 个 SOLID 原则 / 4 类变化 / 3 个边界 / 6 个反模式 | `app/data/solid/*`、`Solid*.vue`、`/solid` meta |
-| 9 个中文路由 + `/en/*` 英文路由 | `siteNav`、`app/pages/*`、`AppLanguageSwitch`、静态 generate |
+| 8 个阶段 / 21 个主题 / 8 座站内桥梁 / 4 条使用原则 | `app/data/roadmap/*`、`Roadmap*.vue`、`/roadmap` meta |
+| 10 个中文路由 + `/en/*` 英文路由 | `siteNav`、`app/pages/*`、`AppLanguageSwitch`、静态 generate |
 | 30 个技术选型 | `stack.ts` stackItems、`stack.vue` 文案 |
 | 8 段 Wolverine 管道 | `cqrs.ts` pipelineStages、`PipelinePlayer.vue` |
 | 5 步 Saga | `distributed.ts` sagaSteps、SagaPlayer 文案 |
@@ -244,7 +247,7 @@ NUXT_APP_BASE_URL=/dotnet-microservices-showcase pnpm generate
 
 并在浏览器里检查：
 
-- 9 条中文路由（`/`、`/architecture`、`/ddd`、`/cqrs`、`/distributed`、`/stack`、`/code`、`/testing`、`/solid`）+ 对应 `/en/*` 英文路由 + 未知路由 404 都能打开；
+- 10 条中文路由（`/`、`/architecture`、`/ddd`、`/cqrs`、`/distributed`、`/stack`、`/code`、`/testing`、`/solid`、`/roadmap`）+ 对应 `/en/*` 英文路由 + 未知路由 404 都能打开；
 - 控制台没有非预期报错；
 - 滚动后 reveal 区块可见（不是一片空白）；
 - 移动端 390px 下没有横向溢出，Header 菜单能打开 `USlideover` 并正常关闭；
@@ -253,6 +256,7 @@ NUXT_APP_BASE_URL=/dotnet-microservices-showcase pnpm generate
 - `/testing` 的 C# 测试样例核对：领域/应用/架构/集成测试与夹具均来自 `/code` 规范源；`OrderTests.Cancel_after_shipped_is_rejected` 在注入领域回归时失败，`DependencyTests.Domain_must_not_reference_any_technology` 在注入依赖越界时失败；`PlaceOrderHandlerTests` 不引用 EF Core/HttpClient，`PlaceOrderEndpointTests` 用真实 PostgreSQL 断言 `ordering.orders` 与 `ordering.outbox_messages`；没有任何 `Thread.Sleep` / `Task.Delay` 同步或 `OrderStatus.Pending`。
 - 主题/双语核对：Header 太阳/月亮按钮切到浅色后 `html.dark` 移除、`body` 背景为 `rgb(246, 244, 238)`、标题/卡片/终端/代码窗在浅色下可读、刷新后主题保持；语言按钮从中文页跳到 `/en/*` 且 `html.lang=en`、英文页除 `[data-code-window]` 外无可见中文、再切回 `/` 中文；`/en/architecture` 等直接访问 200 且 SSR 即英文。
 - `/solid` 核对：五原则选择器（S/O/L/I/D）可点击/键盘切换、代码窗随原则更新；四类变化场景可切换；明暗主题下彩色字母/徽章/卡片可读；`/en/solid` 全英文（代码注释除外）。
+- `/roadmap` 核对：8 个阶段按钮可点击/键盘切换，面板显示对应主题与核心/选学条目；8 座桥梁链接到 `/architecture` 等站内章节；来源区写明 MoienTajik 原仓库、2026 版与 CC BY-NC-SA 4.0；`/en/roadmap` 全英文（数据与 UI 均走词典）；390px 下无横向溢出。
 - Nuxt 模块抽查：`/architecture` 的 `ArchitectureStructure` 蓝图 `NuxtImg` 成功加载（`naturalWidth > 0`）且树节点可点击切换详情；`html.lang=zh-CN`、`html.dark`；Header/Footer/404 文案来自 `i18n/locales/zh-CN.json`；`/__nuxt-hints` 在 dev 返回 200。
 - 只用 Chrome 做浏览器验证；不要用 Edge。
 

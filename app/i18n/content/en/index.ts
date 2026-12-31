@@ -10,6 +10,7 @@ import dataStack from './data-stack'
 import dataCode from './data-code'
 import dataTesting from './data-testing'
 import dataSolid from './data-solid'
+import dataRoadmap from './data-roadmap'
 import uiArchitecture from './ui-architecture'
 import uiDdd from './ui-ddd'
 import uiCqrs from './ui-cqrs'
@@ -20,6 +21,7 @@ import uiCode from './ui-code'
 import uiTesting from './ui-testing'
 import uiShell from './ui-shell'
 import uiSolid from './ui-solid'
+import uiRoadmap from './ui-roadmap'
 
 export const en: Record<string, string> = {
   ...dataArchitecture,
@@ -32,6 +34,7 @@ export const en: Record<string, string> = {
   ...dataCode,
   ...dataTesting,
   ...dataSolid,
+  ...dataRoadmap,
   ...uiArchitecture,
   ...uiDdd,
   ...uiCqrs,
@@ -42,4 +45,5 @@ export const en: Record<string, string> = {
   ...uiTesting,
   ...uiShell,
   ...uiSolid,
+  ...uiRoadmap,
 }
