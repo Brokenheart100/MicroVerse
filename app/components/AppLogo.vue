@@ -26,14 +26,14 @@ withDefaults(
       >
         <defs>
           <linearGradient id="logo-g" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#A78BFA" />
-            <stop offset="0.55" stop-color="#7C5CFF" />
-            <stop offset="1" stop-color="#22D3EE" />
+            <stop stop-color="var(--color-ion-400)" />
+            <stop offset="0.55" stop-color="var(--color-ion)" />
+            <stop offset="1" stop-color="var(--color-aqua)" />
           </linearGradient>
         </defs>
-        <rect x="1" y="1" width="62" height="62" rx="16" fill="#0B0D17" stroke="url(#logo-g)" stroke-opacity="0.5" />
-        <path d="M19 45V19l26 26V19" stroke="url(#logo-g)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-        <circle cx="45" cy="19" r="3.2" fill="#22D3EE" />
+        <rect x="1" y="1" width="62" height="62" rx="16" fill="var(--color-ink)" stroke="url(#logo-g)" stroke-opacity="0.5" />
+        <path d="M19 45V19l26 26V19" stroke="url(#logo-g)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="45" cy="19" r="3.4" fill="var(--color-aqua)" />
       </svg>
     </span>
     <span class="flex flex-col leading-none">

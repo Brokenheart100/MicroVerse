@@ -288,7 +288,15 @@ app/
 └─ assets/css/main.css           # 亮/暗 token / keyframes / --ui-* / --nx-* / base / 4 个 @utility
 i18n/locales/zh-CN.json          # 中文共享 chrome 文案 + 导航 label/en
  i18n/locales/en.json            # 英文共享 chrome 文案 + 导航 label/en
-public/favicon.svg
+public/favicon.ico               # 16 / 32 / 48 多尺寸 ICO 回退
+public/favicon.svg               # 自适应深浅色主图标（prefers-color-scheme）
+public/favicon-light.svg         # 浅色模式显式回退图标
+public/apple-touch-icon.png      # iOS / iPad 主屏幕图标（180×180）
+public/icons/nexus-mark.svg      # NEXUS 品牌矢量标志源（64×64）
+public/icons/icon-192.png        # PWA 标准图标（192×192）
+public/icons/icon-512.png        # PWA 标准图标（512×512）
+public/icons/icon-maskable-512.png # PWA maskable 安全区图标（512×512）
+public/site.webmanifest          # Web App Manifest（名称、主题色、图标清单）
 public/images/clean-architecture-blueprint.svg
 tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、UI/数据英文覆盖、C# 规范源（canonical-csharp / canonical-test-sources / sample-reuse）、测试流程数据、SOLID、学习路线、样式守卫
 tests/e2e/site.spec.ts           # @nuxt/test-utils e2e（本机 Chrome）
@@ -324,6 +332,7 @@ vitest.config.ts                 # Vitest defineConfig（node 环境；e2e 走 @
 - **字体**：Space Grotesk（标题）· Inter（正文）· JetBrains Mono（代码），中文回退 PingFang / 微软雅黑；字体通过 `@fontsource-variable` 自托管，`@nuxt/fonts` 关闭
 - **质感**：极光、网格渐隐、玻璃面板、发丝分割线、超大号章节序号；`UCard` 已内置玻璃面板样式
 - **文件蓝图**：`ArchitectureStructure.vue` 用 `NuxtImg` 加载 1200×520 的矢量蓝图（IPX 输出），`UTree` 目录树与右侧详情完全由 Tailwind 工具类驱动
+- **图标**：站内控件与状态统一用 Nuxt UI 的 `i-lucide-*` 图标（`@iconify-json/lucide` 本地打包，约 45 个图标 / 11 KB，不引入第二套图标集）；品牌静态图标放在 `public/` 与 `public/icons/`，64×64 矢量源 + 16 / 32 / 48 多尺寸 ICO、180×180 Apple Touch、192 / 512 PWA（含 maskable 安全区）与 `site.webmanifest`。`favicon.svg` 按 `prefers-color-scheme` 自适应深浅色并配显式浅色回退，`AppLogo.vue` 走 `--color-ink` / `--color-ion` / `--color-aqua` token 随手动主题实时翻转；`tests/unit/icons.spec.ts` 守卫 SVG 根元素、PNG 尺寸、manifest 与 head 引用。
 - **代码高亮**：自研 tokenizer（`app/utils/highlight.ts`），token → Tailwind 语法色映射在 `CodeBlock.vue`；避免 Shiki 的运行时与 hydration 成本
 
 ---
