@@ -1,10 +1,118 @@
+<p align="center">
+  <img src="docs/assets/hero.webp" alt="NEXUS · .NET 微服务架构图鉴 — 首页" width="100%" />
+</p>
+
 # NEXUS · .NET 微服务架构图鉴
 
-一个可交互的 **.NET 分布式系统架构蓝本**，用动画、运行时演示与真实 C# 代码，讲清楚四件事：
+<p align="center">
+  <b>让架构可以被看见。</b> 一个可交互的 <b>.NET 分布式系统架构蓝本</b>：用动画、运行时演示与真实 C# 代码，讲清楚 <b>整洁架构</b>、<b>DDD</b>、<b>CQRS</b> 与 <b>依赖倒置</b> 如何在一个系统里各就各位。
+</p>
 
-> **整洁架构** 划清依赖方向 · **DDD** 划定业务边界 · **CQRS** 分离读写模型 · **依赖倒置** 让核心不依赖基础设施。
+<p align="center">
+  <a href="https://nuxt.com"><img src="https://img.shields.io/badge/Nuxt-4.6-00DC82?logo=nuxt&logoColor=white" alt="Nuxt 4.6" /></a>
+  <a href="https://vuejs.org"><img src="https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3.5" /></a>
+  <a href="https://ui.nuxt.com"><img src="https://img.shields.io/badge/Nuxt_UI-4-00DC82" alt="Nuxt UI 4" /></a>
+  <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" /></a>
+  <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.9" /></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node-24-5FA04E?logo=nodedotjs&logoColor=white" alt="Node 24" /></a>
+</p>
 
-围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表，再沿一条 **C# 标准测试流程**走到可合并的绿灯，最后用 **SOLID 原则**把类与模块的设计纪律落到下单链路里，并用一张 **学习路线**把 ASP.NET Core 开发者的 21 个主题排成 8 个阶段。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4** 构建，提供 **obsidian 深色 / 暖纸浅色**双主题，以及 **简体中文 `/` + English `/en/*`** 双语内容。
+<p align="center">
+  <a href="https://brokenheart100.github.io/MicroVerse/"><b>🔗 在线演示</b></a>
+  &nbsp;·&nbsp;
+  <a href="#界面巡礼">界面巡礼</a>
+  &nbsp;·&nbsp;
+  <a href="#快速开始">快速开始</a>
+  &nbsp;·&nbsp;
+  <a href="#路由地图">路由地图</a>
+  &nbsp;·&nbsp;
+  <a href="#技术选型">技术选型</a>
+  &nbsp;·&nbsp;
+  <a href="#贡献">贡献</a>
+  &nbsp;·&nbsp;
+  <a href="#english">English</a>
+</p>
+
+---
+
+## 这是什么
+
+围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开：从 HTTP 端点一路读到 Outbox 表，再沿一条 **C# 标准测试流程**走到可合并的绿灯，用 **SOLID 原则**把类与模块的设计纪律落到下单链路里，并用一张 **学习路线**把 ASP.NET Core 开发者的 21 个主题排成 8 个阶段。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。
+
+- **9 个章节 + 1 个序章**：整洁架构 · 领域驱动 · CQRS · 分布式 · 技术栈 · 代码 · 测试 · SOLID · 学习路线。
+- **可交互，而不是截图**：91 节点文件蓝图树、Wolverine 管道播放器、Saga 正向执行与补偿、五道测试门禁、SOLID 五原则探索器、路线图阶段切换——全部可在浏览器里点开。
+- **真实 C# 教学切片**：20 个规范源文件（含 5 个测试文件）单一来源，由单测守卫一致性；代码高亮用自研 tokenizer，不引入 Shiki。
+- **双主题**：默认 obsidian 深色 + ion 紫 / aqua 青极光；Header 太阳/月亮按钮切到暖纸浅色并持久化。
+- **双语**：简体中文 `/`、English `/en/*`；页面正文、数据与共享 chrome 全部有英文版本，单测拦截漏翻。
+- **工程化**：Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4 + motion-v；`pnpm lint` / `typecheck` / `test`（单测 + 本机 Chrome e2e）/ `build` 四道门禁，GitHub Actions 自动部署 Pages。
+
+---
+
+## 界面巡礼
+
+### 四段 GIF，先看为敬
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/demo-theme.gif" alt="明暗主题切换演示：首页在 obsidian 深色与暖纸浅色之间切换" width="100%" />
+      <br /><sub><b>双主题</b> · obsidian 深色 ⇄ 暖纸浅色，一键切换并持久化</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/demo-architecture.gif" alt="Clean Architecture 文件蓝图树交互演示：点击节点查看文件职责" width="100%" />
+      <br /><sub><b>架构蓝图</b> · 91 节点文件树，点击任意节点看「为什么在这里」</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/demo-testing.gif" alt="C# 标准测试流程演示：注入依赖越界回归，五道门禁阻断合并" width="100%" />
+      <br /><sub><b>测试门禁</b> · 注入「依赖越界」回归，看五道门如何拦住合并</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/demo-roadmap.gif" alt="学习路线演示：在 8 个阶段之间切换，查看主题与验收句" width="100%" />
+      <br /><sub><b>学习路线</b> · 8 个阶段、21 个主题的交互探索</sub>
+    </td>
+  </tr>
+</table>
+
+### 九个章节，九种看法
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/assets/shot-architecture.webp" alt="01 整洁架构：91 节点 Clean Architecture 文件蓝图" width="100%" /><br /><sub><b>01 架构</b> · 依赖向内与 91 节点文件蓝图</sub></td>
+    <td width="33%" valign="top"><img src="docs/assets/shot-ddd.webp" alt="02 领域驱动：拆开 Order 聚合" width="100%" /><br /><sub><b>02 领域</b> · Order 聚合、状态机与 7 个限界上下文</sub></td>
+    <td width="33%" valign="top"><img src="docs/assets/shot-cqrs.webp" alt="03 CQRS：横切关注点不进入用例" width="100%" /><br /><sub><b>03 CQRS</b> · 8 段 Wolverine 消息旅程与中间件顺序</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/assets/shot-distributed.webp" alt="04 分布式：没有分布式事务，只有补偿" width="100%" /><br /><sub><b>04 分布式</b> · Saga 补偿、Outbox / Inbox 与 OTel 瀑布</sub></td>
+    <td width="33%" valign="top"><img src="docs/assets/shot-stack.webp" alt="05 技术栈：30 个 .NET 选型与版本基线" width="100%" /><br /><sub><b>05 技术栈</b> · 30 个选型、12 行版本基线、被拒绝的选择</sub></td>
+    <td width="33%" valign="top"><img src="docs/assets/shot-code.webp" alt="06 代码：20 个 C# 规范源文件浏览器" width="100%" /><br /><sub><b>06 代码</b> · 20 个 C# 规范源，按层筛选与阅读路径</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="docs/assets/shot-testing.webp" alt="07 测试：五道门拦住不同类型的错" width="100%" /><br /><sub><b>07 测试</b> · 四层测试、五道门播放器与 CI 门禁</sub></td>
+    <td width="33%" valign="top"><img src="docs/assets/shot-solid.webp" alt="08 SOLID：五条原则，一条因果链" width="100%" /><br /><sub><b>08 SOLID</b> · 五原则探索器与四类变化场景</sub></td>
+    <td width="33%" valign="top"><img src="docs/assets/shot-roadmap.webp" alt="09 学习路线：八个阶段，一条主线" width="100%" /><br /><sub><b>09 路线</b> · 8 个阶段、21 个主题的 ASP.NET Core 学习路线</sub></td>
+  </tr>
+</table>
+
+### 双主题 · 双语 · 响应式
+
+<table>
+  <tr>
+    <td width="38%" align="center">
+      <img src="docs/assets/light-home.webp" alt="暖纸浅色主题首页" width="100%" />
+      <br /><sub><b>暖纸浅色</b> · 同一套 token 翻转，代码窗保持深色岛</sub>
+    </td>
+    <td width="38%" align="center">
+      <img src="docs/assets/locale-en.webp" alt="英文版 /en/architecture 页面" width="100%" />
+      <br /><sub><b>English</b> · 全站静态路由 <code>/en/*</code>，正文与数据均有英文版</sub>
+    </td>
+    <td width="24%" align="center">
+      <img src="docs/assets/mobile-menu.webp" alt="390px 移动端导航 Slideover" width="52%" />
+      <br /><sub><b>390px 移动端</b> · Slideover 导航与 USelect 文件切换</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -163,6 +271,11 @@ POST /orders
 
 ## 分布式：没有分布式事务，只有补偿
 
+<p align="center">
+  <img src="docs/assets/demo-saga.gif" alt="Saga 演示：注入支付拒绝后按反序补偿，最终已回滚、状态一致" width="100%" />
+  <br /><sub><b>Saga 补偿</b> · 注入「支付拒绝」，看库存预留被反序释放、订单回到 Cancelled</sub>
+</p>
+
 - **同步**：只有读路径与必须立刻知道结果的校验；超时、重试、熔断全部显式配置。
 - **异步**：所有跨边界写操作走消息，发布方只保证「至少一次」，消费方必须幂等。
 - **Saga**：Ordering 编排，库存预留 → 支付授权 → 确认 → 发货 → 通知；失败按反序补偿，补偿本身幂等。
@@ -192,7 +305,7 @@ POST /orders
 
 `/solid` 是第 08 章，把 SOLID 从口号还原成一组可审查的设计动作：
 
-- **五个原则**：SRP（单一职责）、OCP（开闭）、LSP（里氏替换）、ISP（接口隔离）、DIP（依赖倒置）。每个原则包含一句定义、一个 PR 自检问题、三条违反症状、两条重构动作、Ordering 里的落点与一段 C# 教学片段；05.1 的探索器可切换查看。
+- **五个原则**：SRP（单一职责）、OCP（开闭）、LSP（里氏替换）、ISP（接口隔离）、DIP（依赖倒置）。每个原则包含一句定义、一个 PR 自检问题、三条违反症状、两条重构动作、Ordering 里的落点与一段 C# 教学片段；08.1 的探索器可切换查看。
 - **四类变化**：新增支付方式、新增促销策略、替换数据库、新增只读查询——每一类变化标出被保护的原则、改动的文件与边界（SOLID 管类与模块，Clean Architecture 管依赖方向，DDD 管边界与模型）。
 - **边界与反模式**：为每个类造接口、把 SRP 等同“一个方法只做一件事”、用继承复用破坏契约、Service Locator 伪装 DIP 等。
 - 英文版在 `/en/solid`；SOLID C# 片段独立保存在 `app/data/solid/principles.ts`（`/code` 不收录），注释使用英文。
@@ -286,8 +399,9 @@ app/
 ├─ utils/testingWorkflow.ts / architectureStructure.ts # 长组件的静态样式与树 helper
 ├─ utils/sampleTabs.ts           # CQRS / 分布式 / 测试共享的样例 UTabs 配置
 └─ assets/css/main.css           # 亮/暗 token / keyframes / --ui-* / --nx-* / base / 4 个 @utility
+docs/assets/                     # README 配图：首页横幅、九章截图与演示 GIF（均由本站页面在 Chrome 中录制）
 i18n/locales/zh-CN.json          # 中文共享 chrome 文案 + 导航 label/en
- i18n/locales/en.json            # 英文共享 chrome 文案 + 导航 label/en
+i18n/locales/en.json             # 英文共享 chrome 文案 + 导航 label/en
 public/favicon.ico               # 16 / 32 / 48 多尺寸 ICO 回退
 public/favicon.svg               # 自适应深浅色主图标（prefers-color-scheme）
 public/favicon-light.svg         # 浅色模式显式回退图标
@@ -298,7 +412,7 @@ public/icons/icon-512.png        # PWA 标准图标（512×512）
 public/icons/icon-maskable-512.png # PWA maskable 安全区图标（512×512）
 public/site.webmanifest          # Web App Manifest（名称、主题色、图标清单）
 public/images/clean-architecture-blueprint.svg
-tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、UI/数据英文覆盖、C# 规范源（canonical-csharp / canonical-test-sources / sample-reuse）、测试流程数据、SOLID、学习路线、样式守卫
+tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、UI/数据英文覆盖、C# 规范源（canonical-csharp / canonical-test-sources / sample-reuse）、测试流程数据、SOLID、学习路线、品牌图标资源、样式守卫
 tests/e2e/site.spec.ts           # @nuxt/test-utils e2e（本机 Chrome）
 eslint.config.mjs                # withNuxt(.nuxt/eslint.config.mjs)
 vitest.config.ts                 # Vitest defineConfig（node 环境；e2e 走 @nuxt/test-utils/e2e）
@@ -394,12 +508,32 @@ $env:NUXT_APP_BASE_URL="/dotnet-microservices-showcase/"; pnpm generate
 
 ---
 
+## 贡献
+
+欢迎 issue 与 PR。开始之前先读 [AGENTS.md](./AGENTS.md)——它是本仓库的工程约定单一事实源（数据与视图分离、双语词典、双主题 token、零 SFC `<style>`、C# 单一来源、Nuxt UI 优先等）。
+
+1. Fork 并切出分支：`git checkout -b feat/<topic>`；本地开发：`pnpm install && pnpm dev --port 4310`。
+2. 提交前跑齐门禁：`pnpm lint && pnpm typecheck && pnpm test && pnpm build`。
+3. 涉及路由 / 静态资源 / 部署配置时，再跑带前缀的静态生成，并在 PR 描述里写明验证范围（明暗主题、中英文、390px 移动端）。
+
+内容勘误与英文翻译补全同样欢迎：数据在 `app/data/*`，英文词典在 `app/i18n/content/en/*`，单测会拦截漏翻与数值漂移。
+
+---
+
+## English
+
+**NEXUS · .NET Microservices Architecture Atlas** is an interactive, bilingual (Simplified Chinese / English) showcase of how Clean Architecture, DDD, CQRS and Dependency Inversion land in a distributed .NET system. Built with Nuxt 4, Nuxt UI 4 and Tailwind CSS v4, it ships a prologue plus nine chapters, 20 canonical C# source files, animated runtime players (Wolverine pipeline, Saga compensation, five test gates), a full English edition under `/en/*`, and light/dark themes. Explore it live at [brokenheart100.github.io/MicroVerse/en](https://brokenheart100.github.io/MicroVerse/en).
+
+---
+
 ## 说明
 
 - **Aurora Commerce 是虚构业务**；所有服务名、端口、SLA 与耗时数据用于教学演示；测试反馈时间（`< 1s`、`~ 40s` 等）为示意，实际取决于机器、并行度与 Docker 缓存。
 - 页面中的 C# 代码是可阅读的**教学切片**，展示分层、聚合、Wolverine 中间件、Outbox、标准测试与 SOLID 写法，并非一个可直接编译运行的完整解决方案；`/testing` 的测试源码与 `/solid` 的 SOLID 片段同样不是对本站运行的断言。代码块保持 obsidian 深色，C# 中文注释不参与界面翻译。
 - 架构测试、Testcontainers 集成测试、Saga 补偿、Outbox 等模式在真实项目中仍需结合团队规模、事务边界与运维能力做取舍；`/architecture`、`/testing` 与 `/stack` 页面专门记录了「不做什么」和「为什么」。
+- `/roadmap` 的主题结构与顺序来自 [MoienTajik/AspNetCore-Developer-Roadmap](https://github.com/MoienTajik/AspNetCore-Developer-Roadmap)（2026 版，CC BY-NC-SA 4.0）；阶段划分、中文说明与站内映射为原创撰写，未使用原仓库图片。
 - 这个项目本身是 **Nuxt 4 + Vue 3.5 + Motion for Vue + Tailwind CSS v4**，不包含 .NET 运行时。
+- `docs/assets/` 中的截图与 GIF 均由本站页面在 Chrome 中录制，展示的是真实交互而非静态 mock。
 
 ---
 

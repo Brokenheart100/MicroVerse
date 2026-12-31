@@ -85,6 +85,7 @@ public/icons/icon-512.png        # PWA 标准图标（512×512）
 public/icons/icon-maskable-512.png # PWA maskable 安全区图标（512×512）
 public/site.webmanifest          # Web App Manifest（名称、主题色、图标清单）
 public/images/clean-architecture-blueprint.svg  # ArchitectureStructure 的 NuxtImg 蓝图
+docs/assets/               # README 配图：hero.webp、shot-*.webp（九章截图）、demo-*.gif（交互演示）；均由本站页面在 Chrome 中录制，不参与 Nuxt 构建
 tests/unit/                # Vitest 单测（node 环境；含 testing.spec.ts 守卫测试流程数据）
 tests/e2e/site.spec.ts     # @nuxt/test-utils e2e（Chrome）
 eslint.config.mjs          # withNuxt(.nuxt/eslint.config.mjs)
