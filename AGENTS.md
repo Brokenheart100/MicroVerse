@@ -77,6 +77,7 @@ i18n/locales/zh-CN.json    # 中文共享 chrome 文案（导航/Header/Footer/�
 i18n/locales/en.json       # 英文共享 chrome 文案（与 zh-CN 同 shape）
 public/favicon.svg
 public/images/clean-architecture-blueprint.svg  # ArchitectureStructure 的 NuxtImg 蓝图
+docs/assets/               # README 配图：hero.webp、shot-*.webp（九章截图）、demo-*.gif（交互演示）；均由本站页面在 Chrome 中录制，不参与 Nuxt 构建
 tests/unit/                # Vitest 单测（node 环境；含 testing.spec.ts 守卫测试流程数据）
 tests/e2e/site.spec.ts     # @nuxt/test-utils e2e（Chrome）
 eslint.config.mjs          # withNuxt(.nuxt/eslint.config.mjs)
