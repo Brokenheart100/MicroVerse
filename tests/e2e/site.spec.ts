@@ -28,7 +28,7 @@ describe('NEXUS showcase (Chrome)', async () => {
     setupTimeout: 300000,
   })
 
-  it('serves all nine routes with unique titles in dark mode', async () => {
+  it('serves all ten routes with unique titles in dark mode', async () => {
     const page = await open('/')
     const routes: [string, string][] = [
       ['/', '.NET 微服务架构图鉴 · NEXUS'],
@@ -40,6 +40,7 @@ describe('NEXUS showcase (Chrome)', async () => {
       ['/code', '代码 · 从聚合根到端点 · NEXUS'],
       ['/testing', '测试 · 先写失败，再写正确 · NEXUS'],
       ['/solid', 'SOLID · 让变化只向一处发生 · NEXUS'],
+      ['/roadmap', '路线 · 先纵深，再横向 · NEXUS'],
     ]
 
     for (const [path, title] of routes) {
@@ -194,6 +195,34 @@ describe('NEXUS showcase (Chrome)', async () => {
     expect(await page.locator('main').innerText()).toContain('SOLID 止步于此')
   })
 
+  it('explores the eight roadmap stages and bridges into existing chapters', async () => {
+    const page = await open('/roadmap')
+    await page.waitForLoadState('networkidle').catch(() => {})
+    expect(await page.locator('main').innerText()).toContain('八个阶段，一条主线')
+
+    const stageGroup = page.locator('[aria-label="选择一个学习阶段"]')
+    const stageButtons = stageGroup.getByRole('button')
+    expect(await stageButtons.count()).toBe(8)
+    const before = await page.locator('main').innerText()
+    await stageButtons.nth(4).click()
+    await expect.poll(() => stageButtons.nth(4).getAttribute('aria-pressed')).toBe('true')
+    await expect.poll(async () => (await page.locator('main').innerText()) !== before).toBe(true)
+    const panel = await page.locator('main').innerText()
+    expect(panel).toContain('应用能力')
+    expect(panel).toContain('SignalR')
+
+    // Bridges navigate into existing chapters.
+    await page.getByRole('link', { name: '进入章节' }).first().click()
+    await expect.poll(() => page.evaluate(() => location.pathname)).toBe('/architecture')
+
+    // The chapter stays usable at 390px.
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(url('/roadmap'), { waitUntil: 'domcontentloaded' })
+    await page.waitForLoadState('networkidle').catch(() => {})
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+    await expect.poll(() => page.evaluate(() => document.body.scrollWidth)).toBe(390)
+  })
+
   it('switches language to English routes and renders fully translated content', async () => {
     const page = await open('/architecture')
     await page.goto(url('/architecture'), { waitUntil: 'networkidle' })
@@ -214,7 +243,7 @@ describe('NEXUS showcase (Chrome)', async () => {
     expect(visible).not.toMatch(/[\u4e00-\u9fff]/)
 
     // Direct visits to /en routes are server-rendered in English as well.
-    for (const path of ['/en', '/en/ddd', '/en/cqrs', '/en/distributed', '/en/stack', '/en/code', '/en/testing', '/en/solid']) {
+    for (const path of ['/en', '/en/ddd', '/en/cqrs', '/en/distributed', '/en/stack', '/en/code', '/en/testing', '/en/solid', '/en/roadmap']) {
       const response = await page.goto(url(path), { waitUntil: 'domcontentloaded' })
       expect(response?.status(), path).toBe(200)
       await page.waitForLoadState('networkidle').catch(() => {})

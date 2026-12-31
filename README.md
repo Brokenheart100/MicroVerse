@@ -4,7 +4,7 @@
 
 > **整洁架构** 划清依赖方向 · **DDD** 划定业务边界 · **CQRS** 分离读写模型 · **依赖倒置** 让核心不依赖基础设施。
 
-围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表，再沿一条 **C# 标准测试流程**走到可合并的绿灯，最后用 **SOLID 原则**把类与模块的设计纪律落到下单链路里。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4** 构建，提供 **obsidian 深色 / 暖纸浅色**双主题，以及 **简体中文 `/` + English `/en/*`** 双语内容。
+围绕虚构电商 **Aurora Commerce** 的 7 个限界上下文展开，从 HTTP 端点一路读到 Outbox 表，再沿一条 **C# 标准测试流程**走到可合并的绿灯，最后用 **SOLID 原则**把类与模块的设计纪律落到下单链路里，并用一张 **学习路线**把 ASP.NET Core 开发者的 21 个主题排成 8 个阶段。不是概念幻灯片，而是一份可以点、可以读、可以复用的架构叙事。界面层基于 **Nuxt 4 + Nuxt UI 4 + Tailwind CSS v4** 构建，提供 **obsidian 深色 / 暖纸浅色**双主题，以及 **简体中文 `/` + English `/en/*`** 双语内容。
 
 ---
 
@@ -47,9 +47,10 @@ pnpm test:e2e     # 只跑 tests/e2e（Chrome channel，不用 Edge）
 | `/code` | 06 代码 | 20 个 C# 源文件的浏览器：按层 / 项目分组、阅读路径、上下篇切换、代码高亮与一键复制 |
 | `/testing` | 07 测试 | **C# 标准测试流程**：三个反馈环、四层测试、五道门交互播放器（可注入领域 / 编排 / 依赖 / 事务回归）、AAA 测试解剖、5 段规范测试源码、CI 门禁与 6 个反模式 |
 | `/solid` | 08 SOLID | SOLID 五原则交互探索器、四类变化场景与 Ordering 落点、SOLID / Clean Architecture / DDD 的边界、6 个反模式 |
+| `/roadmap` | 09 学习路线 | ASP.NET Core 开发者学习路线：8 个阶段交互探索器、21 个主题（核心 / 选学）、8 座站内章节桥梁、4 条使用原则、来源与 CC BY-NC-SA 4.0 许可说明 |
 | `*` | 404 | 自定义错误页：依赖链断裂视觉、异常详情、回到系统 |
 
-每个章节底部都有上一章 / 下一章导航，顶部进度条与共享布局动画贯穿全站。所有章节都有对应的英文静态路由（`/en`、`/en/architecture` … `/en/solid`）；Header 右侧提供**深浅主题切换**与**语言切换**，主题选择持久化到 `localStorage`。
+每个章节底部都有上一章 / 下一章导航，顶部进度条与共享布局动画贯穿全站。所有章节都有对应的英文静态路由（`/en`、`/en/architecture` … `/en/roadmap`）；Header 右侧提供**深浅主题切换**与**语言切换**，主题选择持久化到 `localStorage`。
 
 ---
 
@@ -198,6 +199,19 @@ POST /orders
 
 ---
 
+## 学习路线
+
+`/roadmap` 是第 09 章，把 [MoienTajik/AspNetCore-Developer-Roadmap](https://github.com/MoienTajik/AspNetCore-Developer-Roadmap)（2026 版，CC BY-NC-SA 4.0）的 21 个主题收进 8 个阶段，重新组织成一条可操作的学习顺序：
+
+- **8 个阶段**：基础 → 框架核心 → 设计原则 → 数据访问 → 应用能力 → 质量保障 → 架构与运维 → 客户端与生态；每个阶段给出主题清单与「学完能做到」的验收句。
+- **21 个主题**：保持原仓库顺序（01–21），每个主题拆成核心 / 选学条目（Git、HTTP、C#、SQL、ASP.NET Core、SOLID、DI、ORM、缓存、测试、微服务、CI/CD、可观测性等），共 90 余个知识点。
+- **8 座站内桥梁**：把路线图主题对应到本站 `/architecture`、`/ddd`、`/cqrs`、`/distributed`、`/testing`、`/solid`、`/stack`、`/code` 章节，告诉读者「学完这个主题可以到这里看样本」。
+- **4 条使用原则**：全景不是打卡清单、先纵深再横向、用项目驱动、工具会变但取舍不变。
+- **来源与许可**：页面明确署名原仓库、2026 版与 CC BY-NC-SA 4.0 许可；中文说明与阶段划分为原创撰写，未使用原仓库图片。
+- 英文版在 `/en/roadmap`；数据在 `app/data/roadmap/`（stages / topics / bridges / notes），由 `tests/unit/roadmap.spec.ts` 守卫 8 阶段、21 主题与站内链接。
+
+---
+
 ## 技术选型
 
 | 领域 | 选择 | 版本基线 |
@@ -224,7 +238,7 @@ POST /orders
 
 - **主题**：默认 obsidian 深色，Header 太阳/月亮按钮切到暖纸浅色并持久化；`--color-white` 翻转文字/边框/叠加层，`--nx-*` 承载数据色，固定彩色实底用 `text-on-accent`，代码窗与终端以嵌套 `.dark` 保持深色岛。`main.css` 约 207 行（预算 ≤230），零 SFC `<style>`。
 - **双语**：中文 `/`、英文 `/en/*`（`prefix_except_default`，可静态预渲染）；共享 chrome 在 `i18n/locales/*.json`，正文与数据经 `useContent()` 的 `tr()` / `localize()` 查 `app/i18n/content/en/*.ts`；`i18n-ui` / `content-i18n` 单测禁止漏翻，C# 代码与注释保持规范源。
-- **数据与源码**：9 个薄页面只做编排；内容在 `app/data/*`，20 个 C# 规范源在 `app/data/code/files/*`，由 `canonical-csharp.spec.ts` / `canonical-test-sources.spec.ts` / `sample-reuse.spec.ts` / `testing.spec.ts` 守卫一致性与单一来源；数据色用 `var(--nx-*)` + `withAlpha()`。
+- **数据与源码**：10 个薄页面只做编排；内容在 `app/data/*`，20 个 C# 规范源在 `app/data/code/files/*`，由 `canonical-csharp.spec.ts` / `canonical-test-sources.spec.ts` / `sample-reuse.spec.ts` / `testing.spec.ts` / `roadmap.spec.ts` 守卫一致性与单一来源；数据色用 `var(--nx-*)` + `withAlpha()`。
 - **动效**：`motion-v` 负责页面过渡、滚动入场与共享布局；技术跑马灯用 `UMarquee`，旋转/ping/pulse 用 Tailwind 内置动画，仅 5 个环境/一次性动效定义在 `main.css`；交互式演示包括 `PipelinePlayer`、`SagaPlayer`、`TestingWorkflow`、`ServiceTopology`、`OrderLifecycle`、`LayerRings`，全部尊重 `prefers-reduced-motion` 并支持键盘。
 - **质量门槛**：`pnpm lint`、`pnpm typecheck`、`pnpm test`（Node 单测 + 本机 Chrome e2e）、`pnpm build`，涉及路由/静态资源时再跑带前缀的 `pnpm generate`；详细命令与验收清单见 [AGENTS.md](./AGENTS.md)。
 
@@ -238,7 +252,7 @@ app/
 ├─ app.config.ts                 # Nuxt UI 主题：语义色别名 + Button / Badge / Card 全局样式
 ├─ error.vue                     # 自定义 404 / 运行时错误页（同样由 UApp 包裹）
 ├─ layouts/default.vue
-├─ pages/                        # 9 个薄页面（仅编排 section 组件）
+├─ pages/                        # 10 个薄页面（仅编排 section 组件）
 ├─ components/
 │  ├─ AppHeader / AppFooter / AppBackground / AppLogo / AppCursorGlow / AppColorModeToggle / AppLanguageSwitch
 │  ├─ RevealOnScroll / SectionHeading / PageHeader / ChapterNav / ScrollProgress
@@ -254,6 +268,7 @@ app/
 │  ├─ CodeReadingPath / CodeFileBrowser
 │  ├─ TestingStrategy / TestingWorkflow / TestingAnatomy / TestingSamples / TestingCi / TestingPitfalls
 │  ├─ SolidPrinciples / SolidInPractice / SolidPitfalls
+│  ├─ RoadmapStages / RoadmapBridges / RoadmapDiscipline / RoadmapSource
 │  ├─ LayerRings / ContextMap / OrderLifecycle / HeroLayers
 │  └─ PipelinePlayer / ServiceTopology / SagaPlayer / TraceWaterfall
 ├─ composables/useSiteNav.ts     # i18n 化的章节导航（按 locale 生成链接）
@@ -264,6 +279,7 @@ app/
 │  ├─ architecture.ts + architecture/ (layers / rules / dip / solution / samples / adrs / anti-patterns)
 │  ├─ ddd.ts + ddd/ · cqrs.ts + cqrs/ (samples 引用规范 C# 源码；仅投影器独立)
 │  ├─ distributed.ts + distributed/ · stack.ts + stack/ · testing.ts + testing/ · solid.ts + solid/
+│  ├─ roadmap.ts + roadmap/ (stages / topics / bridges / notes；学习路线章节数据)
 │  └─ code.ts + code/ (files/*.ts 20 个文件各一模块，含 5 个测试相关规范源)
 ├─ utils/highlight.ts            # 轻量 C# 词法高亮
 ├─ utils/color.ts                # withAlpha()：CSS 变量友好的透明色合成
@@ -274,7 +290,7 @@ i18n/locales/zh-CN.json          # 中文共享 chrome 文案 + 导航 label/en
  i18n/locales/en.json            # 英文共享 chrome 文案 + 导航 label/en
 public/favicon.svg
 public/images/clean-architecture-blueprint.svg
-tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、UI/数据英文覆盖、C# 规范源（canonical-csharp / canonical-test-sources / sample-reuse）、测试流程数据、SOLID、样式守卫
+tests/unit/                      # Vitest 单测：tokenizer、内容数值、蓝图/层同步、i18n keys、UI/数据英文覆盖、C# 规范源（canonical-csharp / canonical-test-sources / sample-reuse）、测试流程数据、SOLID、学习路线、样式守卫
 tests/e2e/site.spec.ts           # @nuxt/test-utils e2e（本机 Chrome）
 eslint.config.mjs                # withNuxt(.nuxt/eslint.config.mjs)
 vitest.config.ts                 # Vitest defineConfig（node 环境；e2e 走 @nuxt/test-utils/e2e）

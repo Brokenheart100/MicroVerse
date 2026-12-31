@@ -29,24 +29,24 @@ watch(
   <header class="fixed inset-x-0 top-0 z-50">
     <div class="shell pt-3 sm:pt-4">
       <div
-        class="relative flex h-14 items-center justify-between rounded-2xl border px-3 transition-all duration-500 sm:h-16 sm:px-4"
+        class="relative flex h-14 items-center gap-1.5 rounded-2xl border px-3 transition-all duration-500 sm:h-16 sm:px-4"
         :class="
           scrolled || open
             ? 'border-white/10 bg-ink/85 shadow-[0_20px_60px_-30px_var(--nx-card-shadow)] backdrop-blur-xl'
             : 'border-transparent bg-transparent'
         "
       >
-        <AppLogo size="sm" />
+        <AppLogo size="sm" class="shrink-0" />
 
         <nav
-          class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 whitespace-nowrap lg:flex xl:gap-1"
+          class="hidden min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap lg:flex xl:gap-0"
           :aria-label="t('chrome.mainNav')"
         >
           <NuxtLink
             v-for="item in nav"
             :key="item.to"
             :to="item.to"
-            class="group relative shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition-colors duration-300 xl:px-3.5"
+            class="group relative shrink-0 whitespace-nowrap rounded-full px-1.5 py-2 text-[13px] font-medium transition-colors duration-300 xl:text-[12.5px]"
             :class="isActive(item.to) ? 'text-white' : 'text-mist hover:text-white'"
           >
             <Motion
@@ -57,14 +57,14 @@ watch(
             />
             <span class="relative flex items-baseline gap-1.5">
               {{ item.label }}
-              <span class="font-mono text-[9px] tracking-widest text-faint/70 transition-colors group-hover:text-ion-soft">
+              <span class="hidden font-mono text-[9px] tracking-widest text-faint/70 transition-colors group-hover:text-ion-soft xl:inline">
                 {{ item.index }}
               </span>
             </span>
           </NuxtLink>
         </nav>
 
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <UButton
             :to="localePath('/code')"
             color="neutral"

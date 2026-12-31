@@ -9,6 +9,7 @@ import * as home from '../../app/data/home'
 import * as stack from '../../app/data/stack'
 import * as testing from '../../app/data/testing'
 import * as solid from '../../app/data/solid'
+import * as roadmap from '../../app/data/roadmap'
 import { en } from '../../app/i18n/content/en'
 
 const CJK = /[\u4e00-\u9fff]/
@@ -32,7 +33,7 @@ function collect(value: unknown, out: Set<string>, seen = new WeakSet<object>())
 describe('English content catalog', () => {
   it('translates every non-code Chinese display string exported from app/data', () => {
     const strings = new Set<string>()
-    for (const mod of [architecture, architectureStructure, code, cqrs, ddd, distributed, home, stack, testing, solid]) {
+    for (const mod of [architecture, architectureStructure, code, cqrs, ddd, distributed, home, stack, testing, solid, roadmap]) {
       collect(mod, strings)
     }
     // Single-line snippets that are still C# code, not display copy.
