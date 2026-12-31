@@ -108,7 +108,8 @@ export default defineNuxtConfig({
           content:
             '一个可交互的 .NET 微服务架构蓝本：整洁架构、领域驱动设计（DDD）、CQRS、依赖倒置、可靠消息与可观测性，配有真实的 C# 代码与运行时动画。',
         },
-        { name: 'theme-color', content: '#05060b' },
+        { name: 'theme-color', content: '#05060b', media: '(prefers-color-scheme: dark)' },
+        { name: 'theme-color', content: '#f6f4ee', media: '(prefers-color-scheme: light)' },
         { property: 'og:type', content: 'website' },
         { property: 'og:title', content: 'NEXUS · .NET 微服务整洁架构' },
         {
@@ -117,8 +118,11 @@ export default defineNuxtConfig({
         },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: `${baseURL}favicon.svg` },
-        { rel: 'apple-touch-icon', href: `${baseURL}favicon.svg` },
+        { rel: 'icon', sizes: '16x16 32x32 48x48', href: `${baseURL}favicon.ico` },
+        { rel: 'icon', type: 'image/svg+xml', href: `${baseURL}favicon.svg`, media: '(prefers-color-scheme: dark)' },
+        { rel: 'icon', type: 'image/svg+xml', href: `${baseURL}favicon-light.svg`, media: '(prefers-color-scheme: light)' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: `${baseURL}apple-touch-icon.png` },
+        { rel: 'manifest', href: `${baseURL}site.webmanifest` },
       ],
     },
   },

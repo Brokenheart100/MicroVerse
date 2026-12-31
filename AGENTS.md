@@ -75,7 +75,15 @@ app/
 └─ assets/css/main.css     # 亮/暗 token（@theme / :root / .dark / --nx-* / --ui-*）、5 个 keyframes、base、4 个 @utility
 i18n/locales/zh-CN.json    # 中文共享 chrome 文案（导航/Header/Footer/复制/Toast/404/主题/语言）
 i18n/locales/en.json       # 英文共享 chrome 文案（与 zh-CN 同 shape）
-public/favicon.svg
+public/favicon.ico               # 16 / 32 / 48 多尺寸 ICO 回退
+public/favicon.svg               # 自适应深浅色主图标（prefers-color-scheme）
+public/favicon-light.svg         # 浅色模式显式回退图标
+public/apple-touch-icon.png      # iOS / iPad 主屏幕图标（180×180）
+public/icons/nexus-mark.svg      # NEXUS 品牌矢量标志源（64×64）
+public/icons/icon-192.png        # PWA 标准图标（192×192）
+public/icons/icon-512.png        # PWA 标准图标（512×512）
+public/icons/icon-maskable-512.png # PWA maskable 安全区图标（512×512）
+public/site.webmanifest          # Web App Manifest（名称、主题色、图标清单）
 public/images/clean-architecture-blueprint.svg  # ArchitectureStructure 的 NuxtImg 蓝图
 docs/assets/               # README 配图：hero.webp、shot-*.webp（九章截图）、demo-*.gif（交互演示）；均由本站页面在 Chrome 中录制，不参与 Nuxt 构建
 tests/unit/                # Vitest 单测（node 环境；含 testing.spec.ts 守卫测试流程数据）
@@ -134,6 +142,7 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 - 双主题：默认 `colorMode.preference = 'dark'`；Header 的 `AppColorModeToggle` 切换 `light` / `dark` 并持久化到 `nexus-color-mode`。浅色为暖纸底（`#f6f4ee`）+ 墨色字 + 加深强调色；不要删除切换器、不要把 `--color-white` 写死为白色，也不要新增未考虑浅色的写死深色/白色值。新增组件必须同时在明暗两种主题下核对可读性（含输入/选中/hover/聚焦/禁用态）。
 - 响应式断点遵循 Tailwind 默认值；代码浏览器在 `md` 以下使用 `USelect`，不要只做桌面布局。
 - 新组件命名用 PascalCase，文件名与组件名一致。
+- **图标资源**：站内 UI 图标统一用 Nuxt UI `<UIcon name="i-lucide-*" />`（`@iconify-json/lucide` 本地打包，约 45 个图标 ≈ 11 KB），不要引入第二个图标集或用自绘 SVG 替代已有控件；品牌静态图标源在 `public/icons/nexus-mark.svg`（64×64），浏览器与系统图标在 `public/favicon.svg`（含 `@media (prefers-color-scheme: light)` 自适应）、`public/favicon-light.svg`、`public/favicon.ico`（16 / 32 / 48）、`public/apple-touch-icon.png`（180×180）、`public/icons/icon-{192,512}.png`、`public/icons/icon-maskable-512.png`，清单见 `public/site.webmanifest`。`nuxt.config.ts` 的所有图标 href 必须带 `${baseURL}` 前缀以支持 Pages 子路径；页内 `AppLogo.vue` 使用 `var(--color-ink)` / `var(--color-ion)` / `var(--color-aqua)` 等主题 token，不要写死品牌色十六进制。新增或调整图标后运行 `pnpm test:unit`（`tests/unit/icons.spec.ts` 守卫 SVG 根元素、ICO 多尺寸、PNG 尺寸、manifest 与 head 引用）。
 
 ## Nuxt UI 约定
 
@@ -156,7 +165,7 @@ vitest.config.ts           # Vitest defineConfig（node 环境；e2e 用 @nuxt/t
 - **`@nuxtjs/i18n`**：`zh-CN`（默认，无前缀 `/`）+ `en`（`/en/*`），`strategy: 'prefix_except_default'`、`detectBrowserLanguage: false`。locale 文件 `i18n/locales/{zh-CN,en}.json` 承载共享 chrome 文案（导航、Header/Footer、章节导航、复制/Toast/404/主题/语言）；`siteNav` 只保存 `key/to/index`，`label/en` 的唯一来源是 locale 文件，`useSiteNav()` 负责合并并用 `useLocalePath()` 生成本地化链接；`ChapterNav` 用 `localePath(props.current)` 匹配。页面正文与数据：组件本地文案用 `useContent().tr('中文原文')`，数据用 `const data = localize(rawData)`；中文是源 key，英文词典在 `app/i18n/content/en/`（`data-*.ts` 按数据 owner 拆分：`data-architecture` / `data-architecture-structure` / `data-home` 等；`ui-*.ts` 组件本地文案；`index.ts` 合并；`Record<string,string>`，key 必须与中文源文逐字一致）。`app.vue` 以 `locale` 为 key 重挂载，因此 setup 顶层 `const x = localize(rawX)` 即可。所有内部链接用 `localePath('/...')`（`to`、`redirect`、`clearError` 都要），不要硬编码 `/code`、`/architecture` 等；`AppLanguageSwitch` 用 `router.push` 手动拼同级 URL（`/en` 前缀增删，保留 query/hash），不要改回 NuxtLink `to`（i18n 会按当前 locale 自动加前缀，EN→中文 会停留在 `/en/*`）；`app.vue` / `error.vue` 设置 `<html lang>`。新增可见中文必须同步词典；`tests/unit/i18n-ui.spec.ts` 禁止组件/页面在 `tr()` 之外出现中文，`tests/unit/content-i18n.spec.ts` 校验 `app/data` 非代码中文全部被 `data-*.ts` 覆盖。C# 代码字段（`code` / 代码窗内容）保持规范源中文注释，不参与翻译。
 - **`@nuxtjs/color-mode`**：显式注册的模块（@nuxt/ui 的 `moduleDependencies` 会复用同一实例）；`colorMode` 默认 `dark`、`fallback: 'dark'`、`classSuffix: ''`、`storageKey: 'nexus-color-mode'`；`html.dark` / 无 `.dark` 分别驱动深/浅主题。`AppColorModeToggle` 用 `useColorMode()` 切换 `preference`。不要移除切换器，也不要在 `nuxt.config.ts` 的 `htmlAttrs` 里写死 `class: 'dark'` 或 `lang`（语言由 `app.vue`/`error.vue` 的 `useHead` 设置）。
 - **`@nuxt/eslint`**：flat config 生成到 `.nuxt/eslint.config.mjs`，根 `eslint.config.mjs` 只做 `withNuxt(...)` 包装并忽略产物目录；规则在根配置或 `nuxt.config.ts` 的 `eslint.config` 调整，不要手改 `.nuxt`。提交前运行 `pnpm lint`。
-- **`@nuxt/test-utils` + Vitest**：`vitest.config.ts` 是普通 `defineConfig`（`environment: 'node'`；不要用 `defineVitestConfig`，它只用于 Nuxt 客户端组件环境，e2e 会告警）；`tests/unit/*.spec.ts` 为 Node 单测（tokenizer、内容数值、文件蓝图/层同步、i18n keys、UI/数据双语覆盖、C# 规范源拆分自 `canonical-csharp` / `canonical-test-sources` / `sample-reuse` + `helpers/csharp-source.ts`、测试流程数据（`testing.spec.ts`，不再重复规范源卫生检查）、SOLID 数据、学习路线数据（`roadmap.spec.ts`：8 阶段 / 21 主题顺序 / 站内桥梁路由 / 来源许可）、Tailwind 样式守卫：零 SFC `<style>`、main.css ≤230 行、无死动画、亮暗 token 契约）；`tests/e2e/site.spec.ts` 使用 `@nuxt/test-utils/e2e` 的 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`。**浏览器测试只用本机 Google Chrome（`channel: 'chrome'`），不要使用 Edge / `msedge`**；e2e 覆盖中文 10 条路由 + 英文 `/en/*` 路由、文件蓝图、CQRS Tab、复制 Toast、技术栈筛选、`/testing` 五道门、`/solid` 五原则交互、`/roadmap` 阶段切换与桥梁跳转、主题切换与持久化、语言切换与回切、390px 移动端 Slideover + USelect。
+- **`@nuxt/test-utils` + Vitest**：`vitest.config.ts` 是普通 `defineConfig`（`environment: 'node'`；不要用 `defineVitestConfig`，它只用于 Nuxt 客户端组件环境，e2e 会告警）；`tests/unit/*.spec.ts` 为 Node 单测（tokenizer、内容数值、文件蓝图/层同步、i18n keys、UI/数据双语覆盖、C# 规范源拆分自 `canonical-csharp` / `canonical-test-sources` / `sample-reuse` + `helpers/csharp-source.ts`、测试流程数据（`testing.spec.ts`，不再重复规范源卫生检查）、SOLID 数据、学习路线数据（`roadmap.spec.ts`：8 阶段 / 21 主题顺序 / 站内桥梁路由 / 来源许可）、品牌图标资源（`icons.spec.ts`：SVG/ICO/PNG 尺寸、manifest 与 head 引用）、Tailwind 样式守卫：零 SFC `<style>`、main.css ≤230 行、无死动画、亮暗 token 契约）；`tests/e2e/site.spec.ts` 使用 `@nuxt/test-utils/e2e` 的 `setup({ build: true, browser: true, browserOptions: { type: 'chromium', launch: { channel: 'chrome', headless: true } } })`。**浏览器测试只用本机 Google Chrome（`channel: 'chrome'`），不要使用 Edge / `msedge`**；e2e 覆盖中文 10 条路由 + 英文 `/en/*` 路由、文件蓝图、CQRS Tab、复制 Toast、技术栈筛选、`/testing` 五道门、`/solid` 五原则交互、`/roadmap` 阶段切换与桥梁跳转、主题切换与持久化、语言切换与回切、390px 移动端 Slideover + USelect。
 - **详细文件结构**：`app/data/architecture-structure.ts`（91 个节点，Ordering 样板）驱动 `ArchitectureStructure.vue` 的 `UTree` 交互树 + 右侧节点详情；该组件位于 `/architecture` 的 `01.4` 小节（Solution 之后、ADR 之前）；`01.3` 的项目总览 `solutionTree` 由同一份蓝图派生（名称/深度/备注同源），不要另维护一份项目清单。树中每个文件路径必须与 `app/data/code/files/*.ts` 的 `path` 一致，并有单测守护；改路径时同步三处：`data/code/files/*`、`data/architecture-structure.ts`、`data/architecture/{layers,solution,samples}.ts`。
 
 ## 拆分约定

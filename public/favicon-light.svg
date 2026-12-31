@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="NEXUS">
+  <defs>
+    <linearGradient id="nx-light-accent" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A78BFA" />
+      <stop offset="0.55" stop-color="#6D4AFF" />
+      <stop offset="1" stop-color="#0E7490" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#111827" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="url(#nx-light-accent)" stroke-opacity="0.6" stroke-width="1.5" />
+  <path d="M19 45V19l26 26V19" stroke="url(#nx-light-accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="45" cy="19" r="3.4" fill="#22D3EE" />
+</svg>

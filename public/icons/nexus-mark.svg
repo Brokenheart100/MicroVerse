@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="NEXUS">
+  <defs>
+    <linearGradient id="nexus-mark" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A78BFA" />
+      <stop offset="0.55" stop-color="#7C5CFF" />
+      <stop offset="1" stop-color="#22D3EE" />
+    </linearGradient>
+    <linearGradient id="nexus-surface" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12101F" />
+      <stop offset="1" stop-color="#05060B" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#nexus-surface)" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="url(#nexus-mark)" stroke-opacity="0.55" stroke-width="1.5" />
+  <path d="M19 45V19l26 26V19" stroke="url(#nexus-mark)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="45" cy="19" r="3.4" fill="#22D3EE" />
+</svg>
